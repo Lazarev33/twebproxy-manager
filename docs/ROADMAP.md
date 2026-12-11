@@ -1,6 +1,6 @@
 # TWebProxy Manager — Development Roadmap
 
-Updated: 2026-11-01. Stable-first roadmap retained; nonessential architectural experiments are parked.
+Updated: 2026-12-11. Compatibility-first RC continuation. Preserve the proven runtime and resume focused development; the target is the next release candidate, not an unconditional stable release.
 
 2026-11-02 field continuation: real two-host OS reboot/recovery and clean
 Debian12/Ubuntu22.04 local installs are now exercised. Three platform compatibility
@@ -10,9 +10,67 @@ See [RC1-FIELD-ACCEPTANCE.md](RC1-FIELD-ACCEPTANCE.md) and the final handoff mat
 for application results and remaining gates. This remains unpublished RC1,
 not an accepted stable release; deferred experiments remain deferred.
 
+## Active development — December 2026
+
+**Decision:** resume engineering from accepted RC1 source `8d7b131d2c1fc0aac3d667aa1a992577de335720` (PR #1, `release-prep/v0.2.26-beta`). Keep that exact checkpoint available. The next candidate is provisionally `0.9.0-rc2`; verify numeric version and updater ordering semantics before changing version metadata. No runtime release or deployment is performed by this documentation change.
+
+### Current evidence and problem
+
+- November field acceptance: 74 PASS / 3 FAIL / 10 NOT_EXECUTED. The three recorded FAILs concern unsuitable lab conditions; no unresolved reproduced product blocker was established in that scoped review. Public two-host reboot/recovery and operator-confirmed iOS/PC traffic with the four existing carriers are retained evidence, not a fresh December certification. See [RC1 field acceptance](RC1-FIELD-ACCEPTANCE.md).
+- On 2026-12-11 the owner reports that affected Android users have lost connectivity while iPhone continues working. Exact client builds, WebView versions, network conditions and failure layer are not yet established. November Android acceptance was not executed. Do not equate this symptom with a confirmed server defect or a proven network-filtering mechanism.
+- Manager pins official relay `2873a08806d6e4d84830b9b5c4b0ec0f46af91f8` (2026-08-18). The reviewed official head `c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8` (2026-09-29) is 14 commits ahead. Review exact upstream changes and recheck the selected pin when implementation starts.
+- Android 13.4.4 introduced per-account server-config selection of the Rust MTProto engine; 13.4.6 was the latest reviewed source (2026-12-08). The engine-mode documentation says its native WEB/HTTP transports are not used by the Android integration. The current Java WEB adapter also has a Base64 fallback absent from the initial POC assumptions. Investigate actual routing and compatibility; do not assume the engine is enabled on affected accounts or that it caused the failure.
+
+### P0 — TWP-DEC2026-01: Upstream Synchronization & Android Compatibility
+
+One engineering milestone with two coordinated workstreams, not two endless audit cycles.
+
+1. Establish the exact running manager/relay identities, relevant settings and sanitized service health. Collect affected-device Telegram build, Android/WebView provider/version, network type and failure time with consent; compare real Android and iOS on equivalent conditions where available. Distinguish application/WebView initialization, DNS/TLS/HTTP, relay session establishment and backend reachability. Use available real clients or an appropriate Android test environment; label synthetic evidence and unavailable tests honestly. Preserve the working iOS setup.
+2. Review upstream protocol, Android adapter, Rust-engine integration and relevant relay commits. Reproduce the actual compatibility problem where possible. If the root cause belongs upstream, document evidence and prepare a minimal upstream issue/reproducer without private connection data.
+3. Integrate the validated official relay revision using the manager's existing install/update/repair paths. Do not simply change `TPROXY_INSTALL_COMMIT` or run the standalone upstream installer over managed installations. The current `write_instance_config()` and `relay_update_apply()` must be assessed against new persistent token-key requirements, compatible configuration and per-instance systemd credentials.
+4. Implement safe, bounded relay migration and rollback across binary, configuration and required credential state. Preserve existing profile identity, keys, connection links, site edits, TLS and backend mapping. Follow upstream token lifecycle requirements; ensure secrets remain private and the new key survives restart, repair and update. Reuse accepted manager-distribution transaction mechanisms where appropriate; do not revive the abandoned generic recovery engine.
+5. Validate both clean installation and upgrade of existing local and Bridge instances, the existing four carriers, Caddy/Nginx and failure/rollback paths. Compare with RC1; application tests are distinct from transport probes. No automatic broad changes to client settings or service policies.
+6. Deliver one verified ALL-IN-ONE ZIP and SHA-256, source commit, upstream provenance, targeted regression results, actual client evidence, residual limitations and GO / CONDITIONAL GO / NO-GO recommendation. Repair reproduced defects autonomously; do not halt at a research-only report when a safe in-scope implementation is feasible.
+
+**Exit criterion:** a compatible, reproducibly built candidate with safe install/update/rollback; no regression of the proven iOS/PC or Bridge baseline. Android recovery must be demonstrated by a real client or explicitly remain unverified/unresolved; an emulator or synthetic probe is not a substitute for missing field evidence. No claim that an upstream upgrade alone solves the December symptom.
+
+### P1 — TWP-DEC2026-02: Connection Reliability & Diagnostics
+
+- Extend existing CLI/TUI diagnosis with independently meaningful DNS, TLS, site, relay, MTProxy and Bridge results; separate service readiness from actual client success. Identify version/health evidence and timestamp operator-confirmed client checks.
+- Add a bounded, privacy-preserving diagnostic export: versions, error categories, aggregate counters and resource usage, not secrets, connection links, token-bearing URLs, client messages or raw personal traffic.
+- Measure session recovery after sleep, network changes, idle periods and service restarts; evaluate memory/CPU, queue/stream limits and cleanup, and MTProxy material-refresh interruptions. Reuse upstream fixes and existing evidence. Implement improvements supported by reproducible defects or measurable benefits.
+- Keep default behavior safe and the RU/EN interface simple. Avoid speculative tuning or new protocols.
+
+### P2/P3 — Bridge evolution and optional improvements
+
+These are future priorities, not permission to implement all archived designs during P0/P1. The first accepted stable release or a separate owner decision is required to reopen each structural research gate.
+
+| Priority | Direction | Boundary |
+| --- | --- | --- |
+| P2 | Multi-Profile | Research against the selected Bridge architecture; preserve profile isolation and lifecycle |
+| P2 | Linux compatibility | Test dependencies and security prerequisites on each claimed platform; core and Bridge matrices remain separate |
+| P2 | Lightweight Foreign Exit | Architecture research only; compare against the existing proven Bridge before choosing a design |
+| P3 | Multi-Exit | Deferred until earlier architecture and profile gates |
+| P3 | Site Manager | Usability and website management, preserving deployed edits |
+| Parked | Full Go/Zig rewrite, replacement backends, new transport experiments | No current implementation authorization |
+
+See [roadmap-test.md](../roadmap-test.md) for preserved proposals and their prerequisites. In particular, do not change the existing Bridge topology merely to investigate Android.
+
+### Release integration — next RC then stable
+
+Use one integrated review of the next candidate instead of repeated whole-project correction passes. Reuse the RC1 archive and valid previous tests; rerun affected regression scope and prioritize actual blockers. Publish a candidate only after owner approval, with its precise verified scope and known limitations. Keep Android, fresh direct-public-IP Quick Setup, unavailable client/network variants and actual future certificate renewal explicit when not executed; do not require indefinite repetition merely because a test device is unavailable. A persistent client failure is a real unresolved issue, not a cosmetic checklist gap. Stable `1.0.0` requires a separate acceptance decision after field experience. Do not promote a prerelease through the stable auto-update channel.
+
+### Technical references (reviewed snapshots)
+
+- [Upstream relay comparison](https://github.com/telegramdesktop/tproxy-server/compare/2873a08806d6e4d84830b9b5c4b0ec0f46af91f8...c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8)
+- [Protocol](https://github.com/telegramdesktop/tproxy-server/blob/c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8/PROTOCOL.md), [Android POC](https://github.com/telegramdesktop/tproxy-server/blob/c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8/ANDROID.md), [upstream migration and hardening](https://github.com/telegramdesktop/tproxy-server/blob/c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8/HARDENING.md)
+- [Android 13.4.4 engine change](https://github.com/TelegramMessenger/Telegram-Android/commit/7606ec2c479e52973bb7f6bee76ce30dfa925370), [13.4.6 engine documentation](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/jni/tgnet/ENGINE_MODE.md), [13.4.6 WEB adapter](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/java/org/telegram/utils/proxy/WebProxyTransport.java)
+- [AndroidX WebViewFeature](https://developer.android.com/reference/androidx/webkit/WebViewFeature)
+- [Project architecture](ARCHITECTURE.md), [complete-distribution updates](DISTRIBUTION-UPDATES.md), [RC1 field evidence](RC1-FIELD-ACCEPTANCE.md)
+
 ## Repository publication and evidence
 
-**Stable-first decision:** preserve the existing Gate 3 topology and security invariants. No live-server experiments or route/backend rewrites are authorized by this document. Experimental topics are postponed to [roadmap-test.md](../roadmap-test.md).
+**Compatibility-first continuation:** preserve the existing Gate 3 topology and security invariants. Owner-authorized SSH/root engineering access on designated project infrastructure remains available; this document does not grant blanket live deployment or destructive experimentation. Use disposable environments for destructive tests, preserve recoverability of existing installations, and obtain owner approval for release/deployment. Structural experiments remain gated by [roadmap-test.md](../roadmap-test.md).
 
 
 GitHub `main` now contains **v0.2.25-beta** with `bridge/`, `sites/` and the Bridge TUI refusal correction; it is development source, not a stable Release. The focused v0.2.24 backend isolation/procfs P1 fixes were accepted independently for their scope; v0.2.23 was rejected. Bridge Gate 1 was CONDITIONAL GO, Gate 2 CONDITIONAL ACCEPTANCE (17 PASS / 0 FAIL / 8 NOT_EXECUTED). Gate 3 includes a public test site/TLS and operator-reported iOS 13.1.2 connection with server-side corroboration, not independent end-to-end file integrity proof or full client acceptance.
@@ -39,28 +97,29 @@ Keep the public website genuinely functional; do not claim that HTML alone can h
 | Gate 3 / v0.2.25 | DEVELOPMENT SOURCE IN MAIN | Default site, Bridge and operator-reported iOS test |
 | Bridge menu fix | LOCAL REGRESSION PASS | Not confirmed deployed on RU Entry |
 | Smart Defaults / TUI | UNPUBLISHED v0.2.26-beta CANDIDATE | Safe defaults/presets implemented; focused confirmation/localization/ERR corrections; no live deployment |
-| First RC / stable Release | UNPUBLISHED 0.9.0-rc1 PREPARATION / STABLE NOT ACCEPTED | Remaining platform/client/cold-boot matrix; see FINAL-RC-ACCEPTANCE.md |
+| First RC | 0.9.0-rc1 FIELD CHECKPOINT / CONDITIONAL GO FOR PRE-RELEASE | Public two-host recovery, iOS/PC four-carrier operator evidence; Android and other explicit gaps; see RC1-FIELD-ACCEPTANCE.md |
+| December compatibility | P0 PLANNED | Android reports and upstream integration; provisional 0.9.0-rc2 |
 
-Current tasks: finish focused CLI/TUI fixes, Smart Defaults and Gate 3 acceptance on the **existing** data path; then validate and publish a stable release. Defer structural changes to [roadmap-test.md](../roadmap-test.md). See [ARCHITECTURE.md](ARCHITECTURE.md) and [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md).
+Current tasks: execute the December P0/P1 milestones above on the **existing** data path. Reuse completed RC1 evidence. Structural changes remain deferred to [roadmap-test.md](../roadmap-test.md). See [ARCHITECTURE.md](ARCHITECTURE.md) and [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md).
 
 ## Non-negotiable engineering constraints
 
-- No production VPS changes during development, audits or fault injection.
+- Use owner-authorized SSH/root access for necessary engineering on designated hosts; preserve live recoverability and coordinate interruptions. Destructive fault injection belongs only on disposable hosts. No unrelated changes or unapproved production deployment.
 - No resurrection of rejected advanced Stage 3 recovery, LKG, journal or generic exact-state engine. Use bounded, operation-local transactions and the simple backup-before-update / rollback-to-previous-version approach.
 - Preserve stock MTProxy as the backend baseline; Caddy is the recommended greenfield frontend, Nginx remains supported for existing setups.
 - The six existing DPI mode IDs and pinned nfqws binary remain stable until a separately approved change.
 - Anti-DPI on local outgoing IPv4 TCP:443 may affect unrelated services on the same IP. STOCK default; explicit shared-scope consent; no automatic aggressive DPI changes.
-- Keep protected Stage 4 functions unchanged until updater/supply-chain work is specifically authorized.
-- Any production manager code change bumps machine-readable `VERSION`, `MANAGER_VERSION` and release label coherently; refresh SHA manifests and relevant fixtures.
+- Preserve the accepted complete-distribution updater contract. Change it only as necessary for an authorized milestone and test affected integrity/rollback paths.
+- Any new runtime candidate has coherent `VERSION`, `MANAGER_VERSION`, release label, updater ordering and component/source manifests. Documentation-only commits do not change runtime version.
 - Every stage requires its own source checkpoint, targeted tests, error-path evidence and honest PASS / FAIL / NOT_EXECUTED reporting. No claim of kernel behavior from mocks alone.
 - No unreviewed merge, push to `main`, automatic deployment or release from an engineering checkpoint.
 - **Release-first freeze:** do not move MTProxy between Entry/Exit, change WireGuard paths, add policy routing/NAT, change backend/firewall/procfs/SSH trust model, add Multi-Profile or Multi-Exit, or replace transports before the first accepted stable release. Experimental designs: [roadmap-test.md](../roadmap-test.md).
 
-## Immediate work: Bridge Gate 3, TUI and RC
+## Historical work: Bridge Gate 3, TUI and RC
 
 Actual Bridge route: RU HTTPS front end → tproxy-server → loopback TCP forwarder → WireGuard → private stock MTProxy on Foreign Exit → Telegram DC. The website and one client link remain on RU Entry. The local single-VPS mode is retained.
 
-Next: verify clean installs, two-host cold boot, safe recovery and removal, TLS/renewal, external backend exposure, supported clients including Desktop and non-tested OS/CPU combinations. Keep synthetic protocol evidence distinct from genuine application tests and operator reports.
+The November field checkpoint subsequently covered real two-host reboot/recovery, local platform corrections and operator-confirmed iOS/PC use. Remaining limitations are retained in RC1-FIELD-ACCEPTANCE.md. Keep synthetic protocol evidence distinct from genuine application tests and operator reports.
 
 Smart Defaults is implemented in the unpublished v0.2.26-beta candidate: input inventory, safe defaults/presets, Advanced mode and explicit security/destructive approvals. The focused correction pass fixes restore affirmatives, localization audit, CLI ERR handling and standalone test dependencies. Existing six DPI methods/defaults and the working network path are unchanged. Public Quick TLS, a new two-VPS deployment and application tests are not claimed for this candidate.
 
@@ -77,14 +136,14 @@ and verified offline rollback. Genuine Ubuntu24.04 KVM upgrade/failure tests are
 recorded separately from models. Legacy v025 requires a verified full-distribution
 bootstrap; passing a new bare script fails health and rolls back. See
 [current update acceptance](PRERC-UPDATE01-RESULT.md) and the retained
-[initial pre-RC scope](PRERC-v0.2.26.md). PR1 remains draft. Stable readiness still
-requires the external/platform/client/cold-boot matrix. Release-first network/
+[initial pre-RC scope](PRERC-v0.2.26.md). PR1 was subsequently moved to ready for review without merging. Later field
+results and remaining gaps are recorded in RC1-FIELD-ACCEPTANCE.md. Release-first network/
 security freeze and the deferred roadmap-test remain unchanged; this is not a
 general Stage3 recovery system or a new topology.
 
-## Immediate low-risk corrections — no network architecture changes
+## Historical low-risk corrections — no network architecture changes
 
-Only focused work that preserves the existing RU Entry → loopback TCP forwarder → WireGuard → stock MTProxy on Foreign Exit path, as well as local single-VPS mode, may be implemented before stable release:
+The following earlier correction scope is retained as historical reference. December P0/P1 above now takes precedence; preserve the existing RU Entry → loopback TCP forwarder → WireGuard → stock MTProxy on Foreign Exit path and local single-VPS mode:
 
 - Align explicit `yes`/`да` confirmation handling without changing safe default-no and EOF behavior.
 - Fix user-facing RU/EN localization errors and require `tests/localization-static-audit.sh` PASS.
@@ -97,7 +156,7 @@ Only focused work that preserves the existing RU Entry → loopback TCP forwarde
 
 **Acceptance:** bounded RED/GREEN regressions, no changed runtime topology, no lost profiles or settings, no changed firewall/routing/daemon policy, one complete tested source ZIP and SHA-256 manifests. Cosmetics do not block the release. An actual new safety/state regression requires reproduction before correction.
 
-## Mandatory disposable Linux validation (before RC; prioritize after B.1)
+## Retained disposable Linux regression requirements
 
 Use a separate sacrificial Linux VM/host with an isolated firewall/network, root test privileges and controlled test filesystems. **Never use the live Telegram proxy VPS.**
 
@@ -107,7 +166,7 @@ Use a separate sacrificial Linux VM/host with an isolated firewall/network, root
 - Actual ENOSPC interruption using an isolated filesystem or mount namespace; state preservation and truthful test result.
 - Negative control: prove test runner refuses unsafe environments.
 
-Record commands, pre/post states, exit codes and exact environment. An unavailable test is NOT_EXECUTED, not PASS. Real-kernel validation may run while later development proceeds in isolation, but it is a hard release gate.
+Record commands, pre/post states, exit codes and exact environment. An unavailable test is NOT_EXECUTED, not PASS. Reuse valid historical results for unchanged components; actual kernel/systemd validation remains required when an affected security or lifecycle behavior changes.
 
 ## Historical core implementation stages (from the earlier B.1 plan)
 
@@ -125,7 +184,7 @@ Historical stage IDs and acceptance criteria are retained as reference, not auth
 
 ## Existing WEB transport and Anti-DPI acceptance
 
-Validate **existing** `https`, `https-lanes`, `websocket`, `websocket-lanes` and the six shipped Anti-DPI modes without replacing their code or defaults. STOCK remains default and shared-IP consent remains mandatory. Run real Telegram Desktop/Android/iOS connection, media, sleep/reconnect and failure-path tests. Distinguish systemd/TLS/relay readiness from genuine client success; mark unexecuted cases NOT_EXECUTED.
+Validate **existing** `https`, `https-lanes`, `websocket`, `websocket-lanes` and the six shipped Anti-DPI modes without changing their public contract or defaults. Official relay compatibility/security fixes are in scope for P0; unrelated transport experiments are not. STOCK remains default and shared-IP consent remains mandatory. Run real Telegram Desktop/Android/iOS connection, media, sleep/reconnect and failure-path tests. Distinguish systemd/TLS/relay readiness from genuine client success; mark unexecuted cases NOT_EXECUTED.
 
 New carrier/protocol experiments, alternate backends, `base_path`, CDN changes, nfqws2 and aggressive DPI redesign are archived in [roadmap-test.md](../roadmap-test.md) until after stable release and a separate authorization.
 
@@ -146,7 +205,7 @@ After implementation milestones, perform an **integrated validation campaign** i
 - Real website and WEB bridge coexistence on a single hostname, no secrets in publicly served content.
 - TUI RU/EN, 40/80/120-column terminal behavior, installation, logs, errors and rollback.
 - Supply-chain and artifact checks: exact pinned dependencies, manifests, reproducible version identity, rollback.
-- Versioned RC checkpoint (proposal `0.9.0-rc1`), then `1.0.0` only with explicit acceptance.
+- Preserve the `0.9.0-rc1` checkpoint, prepare the next versioned RC, then `1.0.0` only with explicit acceptance. Retain the December release decision and documented limitations above.
 
 ## Historical roadmap notes (kept for continuity)
 
@@ -156,9 +215,9 @@ Earlier planned field tests remain relevant: `https-lanes`, `websocket`, `websoc
 
 The earlier `0.3 experiment branch` idea (`stock-mtproxy`, `telemt-direct`, `telemt-middle-end`) is **deferred research**, not an approved additional backend for the current 1.0 path. Only evaluate after the stock baseline and WEB/decoy roadmap are proven.
 
-## Current owner-authorized RC checkpoint
+## Historical owner-authorized RC1 checkpoint
 
-The immediate target is **0.9.0-rc1**, not publication of1.0.0. Continue from
+The November target was **0.9.0-rc1**, not publication of 1.0.0. Work continued from
 446032d and reuse accepted UPDATE01/Gate1–3 evidence. The clean Foreign bootstrap
 permissions correction and bounded real KVM checks are recorded in
 [FINAL-RC-ACCEPTANCE.md](FINAL-RC-ACCEPTANCE.md). This does not authorize a merge,
@@ -168,5 +227,4 @@ public deployment and platform checks remain explicit in the acceptance matrix.
 The current corrected RC has an operator-confirmed iOS HTTPS application test:
 VPN then mobile without VPN, messages in both directions, media and a file.
 Server observations are corroboration, not a replacement for that report.
-Exact client version and full relaunch were not confirmed; the broader client,
-platform, cold-boot and stable-release gates remain in the acceptance matrix.
+Exact client version and full relaunch were not confirmed in that test. Later field acceptance is recorded in RC1-FIELD-ACCEPTANCE.md; December work is governed by the active development section above.
