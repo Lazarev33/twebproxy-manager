@@ -1,7 +1,8 @@
 {
-  "agent.py": "9fb73414a807727fcbf82b7c732c6bddfcedf3e5841ea389dd0ac937cd4417b0",
-  "controller.py": "5b382223da6c0270e4be3858a72bd79b187f2a588d298942f4c141821c2c5687",
+  "agent.py": "a31e69cfbd67b7e17a238d5825eafcf2b19a2dcdeaa5d2d1cbf2abd249e89ae8",
+  "controller.py": "2d6e46d47a05db74f099ca431f5ed8eafe922bd2136cfd74fe484b33c829e622",
   "launcher.py": "22b591b3312a8d62c9c30f1872a128bd45645563820c1f37889c61431c6bc30a",
+  "migrate_agent.py": "18836cbb2e1d4f2927370f782e4c6682099a9517c7d3ccd5c18f2c524d25e520",
   "vendor/bcrypt-5.0.0-cp39-abi3-manylinux_2_34_x86_64.whl": "611f0a17aa4a25a69362dcc299fda5c8a3d4f160e2abb3831041feb77393a14a",
   "vendor/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
   "vendor/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
