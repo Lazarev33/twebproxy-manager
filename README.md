@@ -1,8 +1,8 @@
 # TWebProxy Manager
 
-Telegram WEB Proxy Manager for Debian/Ubuntu: HTTPS, обычный сайт и управляемый прокси на одном домене. **GitHub `main` — v0.2.25-beta. Этот пакет — неопубликованный кандидат **v0.9.0-rc1** на основе принятой разработки v0.2.26-beta, не stable Release и не production.**
+Telegram WEB Proxy Manager for Debian/Ubuntu: HTTPS, обычный сайт и управляемый прокси на одном домене. **GitHub `main` — v0.2.25-beta. Эта ветка содержит неопубликованный checkpoint v0.9.0-rc1; RC2 находится в разработке. Стабильного Release нет.**
 
-[Архитектура](#как-это-работает) · [Установка](#начало-работы) · [Команды](#управление) · [Bridge](docs/bridge-gate3/OPERATIONS.md) · [Статус](#статус-и-известные-риски)
+[Разработка RC2](docs/DEC2026-STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Архитектура](#как-это-работает) · [Установка](#начало-работы) · [Команды](#управление) · [Bridge](docs/bridge-gate3/OPERATIONS.md) · [Статус](#статус-и-известные-риски)
 
 В исходники входят `bridge/` и `sites/`; не устанавливайте один отдельно скачанный Bash-файл. Исправления P1 версии 0.2.24 прошли отдельную целевую проверку, а не полную RC-приёмку.
 
@@ -12,8 +12,7 @@ Manager, Bridge, автономные зависимости и встроенн
 установку. Первый переход с v0.2.25 требует проверенного bootstrap полного пакета;
 обновление одним Bash-файлом не поддерживается и не сообщает ложный успех.
 См. [обновление и откат](docs/DISTRIBUTION-UPDATES.md) и
-[границы приёмки](docs/PRERC-UPDATE01-RESULT.md). PR остаётся draft;
-стабильная готовность и развёртывание не заявляются.
+[границы приёмки](docs/PRERC-UPDATE01-RESULT.md). PR #1 возвращён к статусу разработки; стабильная готовность и развёртывание RC2 не заявляются.
 
 Проверка RC и её границы: [FINAL-RC-ACCEPTANCE.md](docs/FINAL-RC-ACCEPTANCE.md). Изменение номера не означает прохождение недоступных клиентских или платформенных тестов.
 
@@ -22,6 +21,14 @@ Manager, Bridge, автономные зависимости и встроенн
 локальные установки проверены на настоящих Debian12 и Ubuntu22.04 KVM.
 Публичный Quick Setup подтвердил выпуск сертификата и сайт, но полный
 Telegram-тракт новой NAT-VM не подтверждён. Матрица Bridge от этого не расширяется.
+
+## Текущая разработка — 11 декабря 2026
+
+В декабре выявлен отказ межсерверного WireGuard-соединения на одной действующей установке. Причина потери пакетов не установлена. В отдельном эксперименте на тех же двух VPS получены успешные протокольные ответы через SSH TCP Forwarding; новый WireGuard handshake также наблюдался. SSH рассматривается как дополнительный транспорт, WireGuard сохраняется.
+
+В локальном checkpoint RC2 `9e620c88c7fe5d2ea1f772aa9fef9d586b97e04e` реализованы предварительные изменения транспорта и relay. **Этот код пока не опубликован в GitHub; установка RC2 на действующий Bridge не одобрена.** Главный блокер — проверенная миграция удалённого агента RC1. [Статус и результаты](docs/DEC2026-STATUS.md) · [Дальнейшие задачи](docs/ROADMAP.md) · [PR #1](https://github.com/Lazarev33/twebproxy-manager/pull/1).
+
+Схемы и команды ниже описывают опубликованное в этой ветке состояние RC1, а не функции незавершённого RC2.
 
 ## Зачем нужен
 
@@ -240,11 +247,13 @@ carrier синтетическим resPQ через публичный HTTPS и 
 | v0.2.25 / Gate 3 | Источники опубликованы в `main`, HTTPS/сайт/Bridge испытаны на тестовых VPS |
 | Bridge TUI correction | Повторное добавление ноды не должно закрывать всё меню; локальные регрессии PASS, развёртывание коррекции на RU Entry не подтверждено |
 | Smart Defaults / v0.2.26-beta | Неопубликованный кандидат: автоматические значения/пресеты, точечная коррекция подтверждений, локализации и ERR; без развёртывания |
-| Stable Release / полный RC | Не выпущен |
+| RC1 | Историческая условная приёмка; декабрьский инцидент не закрыт |
+| RC2 / SSH Bridge | Локальный checkpoint; NO-GO для развёртывания до завершения миграции и приёмки |
+| Stable Release | Не выпущен |
 
 Оператор сообщил об успешной работе **Telegram для iOS 13.1.2** через RU-домен: сообщения, фото, видеосообщения, крупный файл, восстановление после потери сети и Wi-Fi/LTE. Серверные счётчики подтверждают активность, но не было независимой проверки содержимого файла по хешу. **Telegram Desktop и другие клиенты — NOT_EXECUTED** в этом испытании. Подробности — [CLIENT-VALIDATION.md](docs/bridge-gate3/CLIENT-VALIDATION.md).
 
-Холодная перезагрузка двух серверов, более широкая совместимость, безопасность и полная приёмка RC остаются открытыми. Ни работа сайта, ни эти тесты не гарантируют обход DPI.
+Поздняя ноябрьская приёмка RC1 включает реальные перезагрузки двух серверов и операторские проверки iOS/PC. Эти исторические результаты не подтверждают текущее состояние после декабрьского инцидента и не относятся к RC2. Расширенная совместимость и полная приёмка RC2 остаются открытыми. Ни работа сайта, ни эти тесты не гарантируют обход DPI.
 
 ## Документация
 
@@ -255,6 +264,7 @@ carrier синтетическим resPQ через публичный HTTPS и 
 | [Client validation](docs/bridge-gate3/CLIENT-VALIDATION.md) | Реальная проверка Telegram и её ограничения |
 | [Default website](docs/bridge-gate3/DEFAULT-SITE.md) | Встроенный сайт и сохранение правок |
 | [Roadmap](docs/ROADMAP.md) | Этапы, статус и условия RC |
+| [December status](docs/DEC2026-STATUS.md) | Инцидент, checkpoint, измерения и блокеры RC2 |
 | [Security](docs/SECURITY.md) | Секреты, права и границы безопасности |
 | [Testing](docs/TESTING.md) | Лабораторные наборы и пределы тестового покрытия |
 | [Updates](docs/UPDATES.md) | Проверка обновлений, backup и rollback |
@@ -265,7 +275,7 @@ carrier синтетическим resPQ через публичный HTTPS и 
 <details>
 <summary><strong>English — short overview</strong></summary>
 
-GitHub main contains **v0.2.25-beta**; this package is the unpublished **v0.2.26-beta** TUI candidate. Both are development checkpoints. It supports single-VPS local MTProxy and managed **RU Entry → WireGuard → Foreign Exit** mode with one RU-facing Telegram WEB Proxy link. A static default website ships with the source. Gate 3 includes operator-reported iOS tests but not full platform/client/RC acceptance. GitHub main is not a stable Release.
+GitHub main contains **v0.2.25-beta**; this branch contains the unpublished **v0.9.0-rc1** checkpoint. RC2 work is saved separately and is not approved for deployment. See [December status](docs/DEC2026-STATUS.md). It supports single-VPS local MTProxy and managed **RU Entry → WireGuard → Foreign Exit** mode with one RU-facing Telegram WEB Proxy link. A static default website ships with the source. Gate 3 includes operator-reported iOS tests but not full platform/client/RC acceptance. GitHub main is not a stable Release.
 
 </details>
 

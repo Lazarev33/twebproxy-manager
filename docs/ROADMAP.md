@@ -1,6 +1,6 @@
 # TWebProxy Manager — Development Roadmap
 
-Updated: 2026-12-11. Compatibility-first RC continuation. Preserve the proven runtime and resume focused development; the target is the next release candidate, not an unconditional stable release.
+Updated: 2026-12-11. RC2 continuation after the SSH Bridge experiment. Preserve the RC1 recovery baseline; complete the pending transport, relay and migration work before deployment approval.
 
 2026-11-02 field continuation: real two-host OS reboot/recovery and clean
 Debian12/Ubuntu22.04 local installs are now exercised. Three platform compatibility
@@ -14,16 +14,30 @@ not an accepted stable release; deferred experiments remain deferred.
 
 **Decision:** resume engineering from accepted RC1 source `8d7b131d2c1fc0aac3d667aa1a992577de335720` (PR #1, `release-prep/v0.2.26-beta`). Keep that exact checkpoint available. The next candidate is provisionally `0.9.0-rc2`; verify numeric version and updater ordering semantics before changing version metadata. No runtime release or deployment is performed by this documentation change.
 
+Current local engineering checkpoint: `9e620c88c7fe5d2ea1f772aa9fef9d586b97e04e` (owner-provided verified checkpoint bundle; not yet published on GitHub). Development is paused at the owner's instruction. [December status and evidence boundaries](DEC2026-STATUS.md) is the authoritative continuation summary. PR #1 remains unmerged; RC2 deployment is NO-GO at this checkpoint.
+
 ### Current evidence and problem
 
 - November field acceptance: 74 PASS / 3 FAIL / 10 NOT_EXECUTED. The three recorded FAILs concern unsuitable lab conditions; no unresolved reproduced product blocker was established in that scoped review. Public two-host reboot/recovery and operator-confirmed iOS/PC traffic with the four existing carriers are retained evidence, not a fresh December certification. See [RC1 field acceptance](RC1-FIELD-ACCEPTANCE.md).
 - On 2026-12-11 the owner reports that affected Android users have lost connectivity while iPhone continues working. Exact client builds, WebView versions, network conditions and failure layer are not yet established. November Android acceptance was not executed. Do not equate this symptom with a confirmed server defect or a proven network-filtering mechanism.
-- Manager pins official relay `2873a08806d6e4d84830b9b5c4b0ec0f46af91f8` (2026-08-18). The reviewed official head `c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8` (2026-09-29) is 14 commits ahead. Review exact upstream changes and recheck the selected pin when implementation starts.
+- Published RC1 pins official relay `2873a08806d6e4d84830b9b5c4b0ec0f46af91f8` (2026-08-18). The reviewed official head `c8adb8b7c6b7fc46c12ae3acb68be9070c26a8e8` (2026-09-29) is 14 commits ahead. The local RC2 checkpoint integrates the reviewed revision; final runtime validation is pending.
 - Android 13.4.4 introduced per-account server-config selection of the Rust MTProto engine; 13.4.6 was the latest reviewed source (2026-12-08). The engine-mode documentation says its native WEB/HTTP transports are not used by the Android integration. The current Java WEB adapter also has a Base64 fallback absent from the initial POC assumptions. Investigate actual routing and compatibility; do not assume the engine is enabled on affected accounts or that it caused the failure.
+
+### P0 — TWP-DEC2026-03: SSH Bridge transport and connection recovery
+
+The owner has selected OpenSSH TCP Forwarding as an additional managed interserver transport, retaining WireGuard as the default. Isolated two-host PoC and component-level protocol evidence exist; the full product lifecycle remains unfinished. No automatic cross-transport failover in this milestone.
+
+1. Resume from the saved local checkpoint. Reconcile this documentation-only remote update without discarding local work; regenerate manifests after integration. Do not restart the PoC phase or overwrite the remote branch by force.
+2. Highest priority: supported RC1-to-RC2 migration across Entry and Exit agent versions. Keep digest and identity verification, existing profiles/credentials/links, security boundaries and a tested rollback path. The current safe digest-mismatch refusal is a deployment blocker, not permission to bypass verification.
+3. Finish actual clean provisioning, management RPC, explicit switching and rollback, repair, rotation/revocation, removal and reconnection/reboot tests. Preserve separate management/data-plane credentials and the existing public frontend and stock MTProxy contract.
+4. Investigate intermittent management SSH and the original transport outage separately. Complete functional WireGuard protocol validation; the isolated fresh handshake does not explain the old outage. Restore a healthy Bridge before attributing failures to Android.
+5. Integrate with DEC2026-01, rerun affected tests on the final candidate, verify four WEB carriers and prepare a reversible owner-approved recovery/migration procedure. No deployment, stable publication or main merge without separate approval.
+
+**Status:** SSH technical feasibility demonstrated; integrated RC2 not accepted. See [checkpoint status](DEC2026-STATUS.md) for precise measurements and pending gates.
 
 ### P0 — TWP-DEC2026-01: Upstream Synchronization & Android Compatibility
 
-One engineering milestone with two coordinated workstreams, not two endless audit cycles.
+Partially implemented in the saved RC2 checkpoint, with real KVM relay migration/rollback and interruption evidence. Complete remaining integration and genuine client validation jointly with DEC2026-03; reuse scoped results rather than restarting the milestone.
 
 1. Establish the exact running manager/relay identities, relevant settings and sanitized service health. Collect affected-device Telegram build, Android/WebView provider/version, network type and failure time with consent; compare real Android and iOS on equivalent conditions where available. Distinguish application/WebView initialization, DNS/TLS/HTTP, relay session establishment and backend reachability. Use available real clients or an appropriate Android test environment; label synthetic evidence and unavailable tests honestly. Preserve the working iOS setup.
 2. Review upstream protocol, Android adapter, Rust-engine integration and relevant relay commits. Reproduce the actual compatibility problem where possible. If the root cause belongs upstream, document evidence and prepare a minimal upstream issue/reproducer without private connection data.
@@ -35,6 +49,8 @@ One engineering milestone with two coordinated workstreams, not two endless audi
 **Exit criterion:** a compatible, reproducibly built candidate with safe install/update/rollback; no regression of the proven iOS/PC or Bridge baseline. Android recovery must be demonstrated by a real client or explicitly remain unverified/unresolved; an emulator or synthetic probe is not a substitute for missing field evidence. No claim that an upstream upgrade alone solves the December symptom.
 
 ### P1 — TWP-DEC2026-02: Connection Reliability & Diagnostics
+
+Fold incident-specific diagnostics into DEC2026-03 now; defer broader measurement improvements until the integrated candidate is ready.
 
 - Extend existing CLI/TUI diagnosis with independently meaningful DNS, TLS, site, relay, MTProxy and Bridge results; separate service readiness from actual client success. Identify version/health evidence and timestamp operator-confirmed client checks.
 - Add a bounded, privacy-preserving diagnostic export: versions, error categories, aggregate counters and resource usage, not secrets, connection links, token-bearing URLs, client messages or raw personal traffic.
@@ -52,7 +68,7 @@ These are future priorities, not permission to implement all archived designs du
 | P2 | Lightweight Foreign Exit | Architecture research only; compare against the existing proven Bridge before choosing a design |
 | P3 | Multi-Exit | Deferred until earlier architecture and profile gates |
 | P3 | Site Manager | Usability and website management, preserving deployed edits |
-| Parked | Full Go/Zig rewrite, replacement backends, new transport experiments | No current implementation authorization |
+| Parked | Full Go/Zig rewrite, replacement backends, other new transport experiments | No current implementation authorization; SSH Bridge is the explicit DEC2026-03 exception |
 
 See [roadmap-test.md](../roadmap-test.md) for preserved proposals and their prerequisites. In particular, do not change the existing Bridge topology merely to investigate Android.
 
@@ -70,7 +86,7 @@ Use one integrated review of the next candidate instead of repeated whole-projec
 
 ## Repository publication and evidence
 
-**Compatibility-first continuation:** preserve the existing Gate 3 topology and security invariants. Owner-authorized SSH/root engineering access on designated project infrastructure remains available; this document does not grant blanket live deployment or destructive experimentation. Use disposable environments for destructive tests, preserve recoverability of existing installations, and obtain owner approval for release/deployment. Structural experiments remain gated by [roadmap-test.md](../roadmap-test.md).
+**RC2 continuation:** preserve the Gate 3 public frontend/backend placement and security invariants; DEC2026-03 explicitly authorizes adding SSH as a second interserver transport. Owner-authorized SSH/root engineering access on designated project infrastructure remains available; this document does not grant blanket live deployment or destructive experimentation. Use disposable environments for destructive tests, preserve recoverability of existing installations, and obtain owner approval for release/deployment. Structural experiments remain gated by [roadmap-test.md](../roadmap-test.md).
 
 
 GitHub `main` now contains **v0.2.25-beta** with `bridge/`, `sites/` and the Bridge TUI refusal correction; it is development source, not a stable Release. The focused v0.2.24 backend isolation/procfs P1 fixes were accepted independently for their scope; v0.2.23 was rejected. Bridge Gate 1 was CONDITIONAL GO, Gate 2 CONDITIONAL ACCEPTANCE (17 PASS / 0 FAIL / 8 NOT_EXECUTED). Gate 3 includes a public test site/TLS and operator-reported iOS 13.1.2 connection with server-side corroboration, not independent end-to-end file integrity proof or full client acceptance.
@@ -98,9 +114,10 @@ Keep the public website genuinely functional; do not claim that HTML alone can h
 | Bridge menu fix | LOCAL REGRESSION PASS | Not confirmed deployed on RU Entry |
 | Smart Defaults / TUI | UNPUBLISHED v0.2.26-beta CANDIDATE | Safe defaults/presets implemented; focused confirmation/localization/ERR corrections; no live deployment |
 | First RC | 0.9.0-rc1 FIELD CHECKPOINT / CONDITIONAL GO FOR PRE-RELEASE | Public two-host recovery, iOS/PC four-carrier operator evidence; Android and other explicit gaps; see RC1-FIELD-ACCEPTANCE.md |
-| December compatibility | P0 PLANNED | Android reports and upstream integration; provisional 0.9.0-rc2 |
+| December compatibility (01) | IMPLEMENTED IN PART / VALIDATION OPEN | Relay migration KVM evidence; full integration and Android cause unresolved |
+| SSH Bridge (03) | TECHNICAL PoC GO / RC2 DEPLOYMENT NO-GO | Local checkpoint; agent migration, full lifecycle and final validation open |
 
-Current tasks: execute the December P0/P1 milestones above on the **existing** data path. Reuse completed RC1 evidence. Structural changes remain deferred to [roadmap-test.md](../roadmap-test.md). See [ARCHITECTURE.md](ARCHITECTURE.md) and [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md).
+Current tasks: complete the December P0 milestones above, with the explicitly authorized additional SSH transport; preserve the existing client-facing path. Reuse completed RC1 evidence. Structural changes remain deferred to [roadmap-test.md](../roadmap-test.md). See [ARCHITECTURE.md](ARCHITECTURE.md) and [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md).
 
 ## Non-negotiable engineering constraints
 
@@ -113,7 +130,7 @@ Current tasks: execute the December P0/P1 milestones above on the **existing** d
 - Any new runtime candidate has coherent `VERSION`, `MANAGER_VERSION`, release label, updater ordering and component/source manifests. Documentation-only commits do not change runtime version.
 - Every stage requires its own source checkpoint, targeted tests, error-path evidence and honest PASS / FAIL / NOT_EXECUTED reporting. No claim of kernel behavior from mocks alone.
 - No unreviewed merge, push to `main`, automatic deployment or release from an engineering checkpoint.
-- **Release-first freeze:** do not move MTProxy between Entry/Exit, change WireGuard paths, add policy routing/NAT, change backend/firewall/procfs/SSH trust model, add Multi-Profile or Multi-Exit, or replace transports before the first accepted stable release. Experimental designs: [roadmap-test.md](../roadmap-test.md).
+- **Release-first freeze:** DEC2026-03 is the bounded exception for an additional SSH transport and the migration/diagnostic changes it requires. Preserve WireGuard and stock MTProxy placement; no unrelated policy routing/NAT, trust-boundary relaxation, Multi-Profile, Multi-Exit or other transport redesign before separate approval. Experimental designs: [roadmap-test.md](../roadmap-test.md).
 
 ## Historical work: Bridge Gate 3, TUI and RC
 
@@ -136,14 +153,14 @@ and verified offline rollback. Genuine Ubuntu24.04 KVM upgrade/failure tests are
 recorded separately from models. Legacy v025 requires a verified full-distribution
 bootstrap; passing a new bare script fails health and rolls back. See
 [current update acceptance](PRERC-UPDATE01-RESULT.md) and the retained
-[initial pre-RC scope](PRERC-v0.2.26.md). PR1 was subsequently moved to ready for review without merging. Later field
+[initial pre-RC scope](PRERC-v0.2.26.md). PR1 was moved to ready for review in November without merging; December development returns it to draft. Later field
 results and remaining gaps are recorded in RC1-FIELD-ACCEPTANCE.md. Release-first network/
-security freeze and the deferred roadmap-test remain unchanged; this is not a
+security freeze remains in force except for the explicit DEC2026-03 SSH transport scope; other roadmap-test proposals remain deferred; this is not a
 general Stage3 recovery system or a new topology.
 
 ## Historical low-risk corrections — no network architecture changes
 
-The following earlier correction scope is retained as historical reference. December P0/P1 above now takes precedence; preserve the existing RU Entry → loopback TCP forwarder → WireGuard → stock MTProxy on Foreign Exit path and local single-VPS mode:
+The following earlier correction scope is retained as historical reference. December P0/P1 above now takes precedence; the following describes historical RC1 scope. Preserve the local single-VPS mode and the existing WireGuard option while completing the authorized SSH option:
 
 - Align explicit `yes`/`да` confirmation handling without changing safe default-no and EOF behavior.
 - Fix user-facing RU/EN localization errors and require `tests/localization-static-audit.sh` PASS.
@@ -184,7 +201,7 @@ Historical stage IDs and acceptance criteria are retained as reference, not auth
 
 ## Existing WEB transport and Anti-DPI acceptance
 
-Validate **existing** `https`, `https-lanes`, `websocket`, `websocket-lanes` and the six shipped Anti-DPI modes without changing their public contract or defaults. Official relay compatibility/security fixes are in scope for P0; unrelated transport experiments are not. STOCK remains default and shared-IP consent remains mandatory. Run real Telegram Desktop/Android/iOS connection, media, sleep/reconnect and failure-path tests. Distinguish systemd/TLS/relay readiness from genuine client success; mark unexecuted cases NOT_EXECUTED.
+Validate **existing** `https`, `https-lanes`, `websocket`, `websocket-lanes` and the six shipped Anti-DPI modes without changing their public contract or defaults. Official relay compatibility/security fixes and the explicitly authorized SSH interserver transport are in scope for P0; unrelated transport experiments are not. STOCK remains default and shared-IP consent remains mandatory. Run real Telegram Desktop/Android/iOS connection, media, sleep/reconnect and failure-path tests. Distinguish systemd/TLS/relay readiness from genuine client success; mark unexecuted cases NOT_EXECUTED.
 
 New carrier/protocol experiments, alternate backends, `base_path`, CDN changes, nfqws2 and aggressive DPI redesign are archived in [roadmap-test.md](../roadmap-test.md) until after stable release and a separate authorization.
 
