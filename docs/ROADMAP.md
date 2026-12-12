@@ -6,14 +6,14 @@ Updated: 2026-12-12.
 
 A dependable, self-contained manager for Telegram native WEB Proxy: official tproxy-server, stock MTProxy, a real public HTTPS website, local single-VPS operation and optional managed foreign nodes. Quick Setup should require minimal technical input; Advanced mode remains available.
 
-Published main source is 0.9.0-rc3 (DISTRIBUTION.json; VERSION is 0.9.0). RC4 is in progress and has not been accepted or published. Preserve the existing Local and Bridge architectures, including WireGuard and SSH transports. Distinguish management-channel failures from data-plane failures. Do not promise DPI invisibility.
+Published prerelease is v0.9.0-rc4 ([release](https://github.com/Lazarev33/twebproxy-manager/releases/tag/v0.9.0-rc4), source `b3dab89b2c816919bed5764bf83ba417346071af`; VERSION is 0.9.0). RC4 is CONDITIONAL GO: engineering delivery and deployment reported complete, initial owner feedback positive, final client/UX acceptance pending. Preserve the existing Local and Bridge architectures, including WireGuard and SSH transports. Distinguish management-channel failures from data-plane failures. Do not promise DPI invisibility.
 
 ## Release sequence
 
 | Milestone | Status | Objective |
 | --- | --- | --- |
 | v0.9.0-rc3 | Published candidate; field failures reported | Investigation and upgrade baseline |
-| v0.9.0-rc4 | IN PROGRESS | Product reliability, lifecycle, remaining UX |
+| v0.9.0-rc4 | PUBLISHED / CONDITIONAL GO | Product reliability, lifecycle, remaining UX; operator acceptance pending |
 | v0.9.0-rc5 | PLANNED after RC4 acceptance | Architecture and maintainability |
 | v0.9.0-rc6 | PLANNED after RC5 acceptance | Release hardening and integrated acceptance |
 | v1.0.0 | NOT ACCEPTED | First stable release after mandatory gates |
@@ -31,7 +31,7 @@ The consolidated RC3 review separates reported functional failures, maintainabil
 
 Preserve Local and Bridge as first-class modes; maintain the official proxy components, separate management/data paths, UUID ownership, typed node operations, bounded jobs/receipts, PARTIAL cleanup, safe defaults and fail-closed behavior. Do not equate UNKNOWN with failure, a clean code layout with security, or pinned source commits with reproducible builds.
 
-## RC4 — Product Reliability (active)
+## RC4 — Product Reliability (published; conditional acceptance)
 
 Task: TWP-UX-REDESIGN-02. Resume checkpoint: `c47b36721c6b0f8a04ca1306634d193dfa3e4c97`. Read RC4-RESUME.md in the development workspace; preserve completed work and any valid subsequent progress. The checkpoint is recorded from the engineering handoff, not asserted to be public main HEAD.
 
@@ -62,7 +62,7 @@ After successful acceptance: integrate current main documentation without overwr
 
 ### RC4 execution checkpoint — 2026-12-12
 
-The RC4 continuation reproduces and corrects frontend prerequisite, enrollment callback and Quick Setup result propagation defects. Measured monitoring, website operations and supported uninstall/reinstall are implemented. Ubuntu 24.04 fresh-image public TLS, native Local protocol and both real two-host transports have separate evidence. Device-level RC4 UX/application acceptance remains operator-dependent. See [RC4 acceptance](rc4/ACCEPTANCE.md). Future RC5/RC6 scope below is unchanged.
+The RC4 continuation reproduces and corrects frontend prerequisite, enrollment callback and Quick Setup result propagation defects. Measured monitoring, website operations and supported uninstall/reinstall are implemented. Ubuntu 24.04 fresh-image public TLS, native Local protocol and both real two-host transports have separate evidence. Device-level RC4 UX/application acceptance remains operator-dependent. See [RC4 acceptance](rc4/ACCEPTANCE.md). Final release source: `b3dab89b2c816919bed5764bf83ba417346071af`. The final engineering matrix reports 27 PASS / 1 FAIL / 4 NOT_EXECUTED, 126 Python tests and 80 state/port checks passed. The retained QEMU/NAT protocol timeout is not a PASS; separate native and two-host protocol probes passed. A single fresh-OS direct-public-IPv4 protocol scenario, broader client/platform/reboot verification and natural renewal remain unexecuted. The owner reported initial operation was satisfactory; final acceptance is not implied. The original RC3 incident root causes could not be established from missing historical logs.
 
 ## RC5 — Architecture & Maintainability (planned)
 
@@ -77,6 +77,15 @@ Inventory current commands, state schemas, resource ownership, privileges, depen
 ### RC5-B — Presentation and common foundations
 
 Separate input/confirmation, output/translation and orchestration. Noninteractive operations must not start interactive wizards. Define structured operation outcomes, error categories, state transitions and RU/EN coverage. Consolidate validation, safe filesystem operations, locks, redaction and resource identity only where equivalent trust and privilege boundaries permit; avoid coupling updater privileges to unrelated network operations.
+
+#### Focused operator setup improvements (owner request, 2026-12-12)
+
+- Quick Setup: immediately after accepting the hostname, explicitly ask the operator for their own ACME contact email. Explain its purpose in RU/EN, validate a nonempty address and allow correction before mutation. Allow an explicit empty/skip choice only where the selected ACME provider and workflow support it; otherwise explain why an address is required. Never silently substitute a developer or previous operator address.
+- Pass the chosen contact to the supported automatic certificate issuance path (Caddy or Nginx/Certbot as applicable), persist the operator-selected setting with appropriate access controls, and provide a supported way to inspect/change it. Verify the actual ACME account/contact behavior, including existing accounts and renewal; do not imply that changing a local setting automatically changes every existing ACME account. Preserve existing valid certificates and settings during upgrades, and never require certificate reissuance merely to change a contact address without a documented reason. Keep noninteractive commands noninteractive with explicit input/default rules.
+- Accept valid Unicode internationalized hostnames (including Cyrillic) as well as existing ASCII/ACE names. Use standards-compliant IDNA conversion and validation, display the resulting canonical lowercase ASCII/ACE hostname before confirmation, and use it consistently for DNS checks, TLS, state, frontend configuration and client links. Reject invalid names before mutation; prevent duplicate identities across Unicode/ACE representations. Do not silently reinterpret invalid input.
+- Replace vague listener-conflict errors with actionable diagnostics: affected port/address, owning process/service where detectable, and safe next steps. Keep refusal-before-mutation behavior; never automatically stop, move or reconfigure unrelated services to free ports 80/443.
+- Remove real personal contact addresses from maintained source, examples, fixtures and distributable reports; use reserved example addresses for tests. Scan current tree and release inputs without printing detected personal data. Treat any cleanup of already published Git history as a separate owner decision; do not rewrite history automatically.
+- Acceptance: focused RU/EN Quick Setup input/skip/retry/cancel and noninteractive regressions, Unicode/ACE equivalence and invalid-name tests, real certificate issuance/contact handling and existing-install preservation in authorized test environments, actionable port-conflict refusal, and privacy checks. These are targeted RC5 UX improvements, not a new network feature or a separate release.
 
 ### RC5-C — Manager modularization
 
