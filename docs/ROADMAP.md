@@ -1,89 +1,112 @@
 # TWebProxy Manager — Development Roadmap
 
-Updated: 2026-10-31. Restored to the pre-Gemini release roadmap; nonessential architectural experiments are parked.
+Updated: 2026-12-12.
 
-## Repository publication and evidence
+## Product goal and status
 
-**Stable-first decision:** preserve the existing Gate 3 topology and security invariants. No live-server experiments or route/backend rewrites are authorized by this document. Experimental topics are postponed to [roadmap-test.md](../roadmap-test.md).
+A dependable, self-contained manager for Telegram native WEB Proxy: official tproxy-server, stock MTProxy, a real public HTTPS website, local single-VPS operation and optional managed foreign nodes. Quick Setup should require minimal technical input; Advanced mode remains available.
 
+Published main source is 0.9.0-rc3 (DISTRIBUTION.json; VERSION is 0.9.0). RC4 is in progress and has not been accepted or published. Preserve the existing Local and Bridge architectures, including WireGuard and SSH transports. Distinguish management-channel failures from data-plane failures. Do not promise DPI invisibility.
 
-GitHub `main` now contains **v0.2.25-beta** with `bridge/`, `sites/` and the Bridge TUI refusal correction; it is development source, not a stable Release. The focused v0.2.24 backend isolation/procfs P1 fixes were accepted independently for their scope; v0.2.23 was rejected. Bridge Gate 1 was CONDITIONAL GO, Gate 2 CONDITIONAL ACCEPTANCE (17 PASS / 0 FAIL / 8 NOT_EXECUTED). Gate 3 includes a public test site/TLS and operator-reported iOS 13.1.2 connection with server-side corroboration, not independent end-to-end file integrity proof or full client acceptance.
+## Release sequence
 
-## Product goal
-
-A dependable, easy-to-operate manager for Telegram native WEB Proxy: official `telegramdesktop/tproxy-server` + stock MTProxy, HTTPS/WebSocket transports, Caddy/Nginx, a real public website on the same hostname, optional carefully scoped anti-DPI methods, secure updates and meaningful diagnostics.
-
-Two supported user journeys:
-- **Quick setup:** domain → HTTPS → real website → WEB proxy → client connection information, with safe defaults.
-- **Advanced administration:** instances, profiles, keys, carriers, backend isolation, diagnostics, certificates, optional anti-DPI and rollback.
-
-Keep the public website genuinely functional; do not claim that HTML alone can hide the server's IP, SNI, TLS fingerprint or traffic characteristics. Do not promise complete DPI invisibility.
-
-## Current checkpoints and release status
-
-| Stage | Status | Remaining limitations |
+| Milestone | Status | Objective |
 | --- | --- | --- |
-| v0.2.9–v0.2.22 / A–H | Historical development | Stage H 98/98 model UX checks |
-| v0.2.23 | REJECTED | Two reproduced P1 issues |
-| v0.2.24 | FOCUSED ACCEPTANCE | Both P1 corrections, not full RC |
-| Bridge Gate 1 | CONDITIONAL GO | Two-VPS WG/TCP and server protocol |
-| Bridge Gate 2 | CONDITIONAL ACCEPTANCE | 17 PASS / 0 FAIL / 8 NOT_EXECUTED |
-| Gate 3 / v0.2.25 | DEVELOPMENT SOURCE IN MAIN | Default site, Bridge and operator-reported iOS test |
-| Bridge menu fix | LOCAL REGRESSION PASS | Not confirmed deployed on RU Entry |
-| Smart Defaults / TUI | NEXT TASK | Automated safe choices and presets; not in 0.2.25 |
-| RC / stable Release | NOT AUTHORIZED | Platform/client matrix, cold boot, security, verified distribution |
+| v0.9.0-rc3 | Published candidate; field failures reported | Investigation and upgrade baseline |
+| v0.9.0-rc4 | IN PROGRESS | Product reliability, lifecycle, remaining UX |
+| v0.9.0-rc5 | PLANNED after RC4 acceptance | Architecture and maintainability |
+| v0.9.0-rc6 | PLANNED after RC5 acceptance | Release hardening and integrated acceptance |
+| v1.0.0 | NOT ACCEPTED | First stable release after mandatory gates |
 
-Current tasks: finish focused CLI/TUI fixes, Smart Defaults and Gate 3 acceptance on the **existing** data path; then validate and publish a stable release. Defer structural changes to [roadmap-test.md](../roadmap-test.md). See [ARCHITECTURE.md](ARCHITECTURE.md) and [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md).
+RC5/RC6 labels are provisional milestones, not authorization to expand RC4 or start parallel work. No stable release without explicit acceptance.
+
+## RC4 — Product Reliability (active)
+
+Task: TWP-UX-REDESIGN-02. Resume checkpoint: `c47b36721c6b0f8a04ca1306634d193dfa3e4c97`. Read RC4-RESUME.md in the development workspace; preserve completed work and any valid subsequent progress. The checkpoint is recorded from the engineering handoff, not asserted to be public main HEAD.
+
+Owner testing of RC3 reported missing Caddy and no listeners on ports 80/443 despite an active relay/backend and successful local health checks. Instance creation and healthy status were misleading while public HTTPS/TLS failed. Later Caddy listened on port 80, but strict HTTPS still failed. Bridge enrollment with SSH transport reported PermissionError immediately after transport selection, before remote-address entry. Root causes remain unconfirmed; investigate separately rather than assume permissions or a shared cause.
+
+Prioritize installation reliability over cosmetic UX:
+- Automatically detect, install and verify dependencies, executables, permissions, runtime compatibility, filesystem prerequisites and service configuration.
+- Propagate failures, detect partial installation, report accurate readiness and provide supported repair or rollback.
+- Verify public DNS, valid TLS, public website and end-to-end proxy connectivity. Local HTTP 200 and active units alone do not prove readiness.
+- Reproduce and correct Bridge enrollment failures. Preserve expected-refusal handling, meaningful CLI exit codes, localized sanitized errors, remote cleanup and security boundaries.
+- Complete operator-facing labels, current CPU percentage, local/remote traffic rates and history, narrow-terminal layouts, RU/EN consistency and accurate degraded/unknown statuses.
+- Preserve and finish checkpoint website functionality: custom site installation, default/previous site restoration and supported local web application integration. Preserve existing sites and edits.
+- Add a visible Uninstall action and CLI equivalent, with optional retained configuration backups and explicit full project-owned cleanup including managed remote resources. Protect shared dependencies, unrelated services, independently managed sites and administrator SSH access. Report incomplete cleanup honestly.
+- Verify existing-install upgrades, repair, simple backup/rollback and clean reinstallation without stale state.
+
+### RC4 acceptance and delivery
+
+Validate the actual release distribution and installer on authorized test infrastructure:
+
+**Fresh OS → Install → Configure → Connect → Manage → Repair → Update → Uninstall → Reinstall.**
+
+Use real VPSs, public DNS and strict TLS. A previously failed installation is investigation evidence, not a clean OS. Test Local mode and both supported Bridge transports, failure paths, upgrade preservation, security boundaries and actual connectivity. Do not manually compensate for installer defects and then report PASS.
+
+Reuse valid existing evidence; rerun affected regression checks. Record PASS / FAIL / NOT_EXECUTED and distinguish real client evidence from synthetic protocol checks. Resolve genuine blockers without broad audit loops or unrelated refactoring.
+
+After successful acceptance: commit and integrate into main, synchronize README/CHANGELOG/ROADMAP/version metadata, create RC4 tag and prerelease, upload matching distribution, installer and SHA-256 files, verify downloaded assets against the accepted commit, and provide one ALL-IN-ONE handoff ZIP with SHA-256 and concise report. Upgrade only previously designated live hosts under the owner's deployment authorization, with rollback and post-upgrade verification. No destructive tests on production.
+
+## RC5 — Architecture & Maintainability (planned)
+
+Reduce technical debt only after establishing the accepted RC4 behavioral baseline. The RC3 review identified a large Bash monolith, dense Python Bridge code, cross-language duplication, mixed presentation/control logic and limited isolated tests. These are engineering concerns, not proof of a new exploitable vulnerability.
+
+- Establish explicit interfaces and regression baselines before extracting functionality.
+- Progressively separate the Bash entrypoint, TUI/CLI, instances/profiles, installer, firewall/network, site/TLS, diagnostics, Bridge integration, updater and uninstaller where justified.
+- Improve Python readability, package boundaries and testability; choose tooling based on actual needs, not a mandatory language rewrite.
+- Consolidate shared contracts where safe: state transitions, paths, locks, validation and error reporting.
+- Validate RU/EN translation coverage; add isolated tests for pure logic and state transitions alongside integration tests.
+- Separate runtime distribution from developer/audit evidence where compatible with verified packaging.
+
+Acceptance: same supported commands, configuration compatibility, lifecycle behavior and security invariants as RC4; targeted regression and real-environment checks for affected behavior. No feature or transport expansion.
+
+## RC6 — Release Hardening (planned)
+
+- Establish explicitly authorized release signing: pinned trusted keys, signed artifacts, key rotation/revocation policy and practical operator guidance. Retain fail-closed verification and the pinned SHA-256 path. Never publish private signing material.
+- Verify version identity across code, documentation, distribution metadata, tags, installers and release assets; verify clean packaging and exact artifact checksums.
+- Complete real two-server cold boot, restart and recovery tests for supported Bridge transports, including management-channel loss and data-plane status.
+- Complete supported Telegram Desktop, iOS and Android client matrix: connection, media, sleep/reconnect and network changes. Record untested cases explicitly.
+- Finish real-kernel firewall, backend exposure, TLS renewal and supported platform/frontend validation. Record actual OS/ABI/kernel scope.
+- Perform independent security review of the exact candidate artifact. Consolidate threat model, privilege boundaries, procfs side effects, environment constraints and residual risks.
+- Verify install, upgrade, rollback, repair, uninstall and reinstall against the packaged candidate.
+
+Acceptance: all mandatory scope-specific tests executed and passing, no unresolved release-blocking defects, unsupported configurations and non-blocking limitations explicitly documented.
+
+## v1.0.0 — Stable release gate
+
+Release only after explicit acceptance of the final candidate: reliable real-world lifecycle, completed supported client/restart matrix, independently reviewed security boundaries, verified signed release/update path, consistent version identity and matching distribution/installer/checksums. Publish and deploy only within authorized scope.
 
 ## Non-negotiable engineering constraints
 
-- No production VPS changes during development, audits or fault injection.
-- No resurrection of rejected advanced Stage 3 recovery, LKG, journal or generic exact-state engine. Use bounded, operation-local transactions and the simple backup-before-update / rollback-to-previous-version approach.
-- Preserve stock MTProxy as the backend baseline; Caddy is the recommended greenfield frontend, Nginx remains supported for existing setups.
-- The six existing DPI mode IDs and pinned nfqws binary remain stable until a separately approved change.
-- Anti-DPI on local outgoing IPv4 TCP:443 may affect unrelated services on the same IP. STOCK default; explicit shared-scope consent; no automatic aggressive DPI changes.
-- Keep protected Stage 4 functions unchanged until updater/supply-chain work is specifically authorized.
-- Any production manager code change bumps machine-readable `VERSION`, `MANAGER_VERSION` and release label coherently; refresh SHA manifests and relevant fixtures.
-- Every stage requires its own source checkpoint, targeted tests, error-path evidence and honest PASS / FAIL / NOT_EXECUTED reporting. No claim of kernel behavior from mocks alone.
-- No unreviewed merge, push to `main`, automatic deployment or release from an engineering checkpoint.
-- **Release-first freeze:** do not move MTProxy between Entry/Exit, change WireGuard paths, add policy routing/NAT, change backend/firewall/procfs/SSH trust model, add Multi-Profile or Multi-Exit, or replace transports before the first accepted stable release. Experimental designs: [roadmap-test.md](../roadmap-test.md).
+- Preserve stock MTProxy, supported Local/Bridge architectures, the existing security model and default-safe operation. Caddy is recommended for greenfield; Nginx remains supported within verified scope.
+- Preserve six existing DPI mode IDs and pinned nfqws baseline; STOCK default and explicit shared-scope consent. No new DPI methods during RC4–RC6.
+- Do not resurrect rejected advanced Stage 3 recovery, LKG, journal or generic exact-state engine. Use bounded operation-local transactions and simple backup-before-update / rollback-to-previous-version.
+- Do not relax backend isolation, procfs/credential protection, SSH host identity, TLS verification, locking or update trust to pass tests.
+- Protected updater changes require explicit supply-chain authorization. Retain fail-closed behavior until a signed path is accepted.
+- No destructive testing or fault injection on live proxy hosts. Authorized test environments and authorized release deployment are distinct.
+- Preserve Git history; no force-push or destructive synchronization. Keep release metadata and SHA-256 manifests coherent. Never publish credentials or private runtime evidence.
+- Each stage requires a source checkpoint, targeted tests, honest PASS / FAIL / NOT_EXECUTED reporting and one verified delivery archive. Reopen accepted findings only on new evidence.
 
-## Immediate work: Bridge Gate 3, TUI and RC
+## Historical checkpoints
 
-Actual Bridge route: RU HTTPS front end → tproxy-server → loopback TCP forwarder → WireGuard → private stock MTProxy on Foreign Exit → Telegram DC. The website and one client link remain on RU Entry. The local single-VPS mode is retained.
+| Stage | Status / evidence |
+| --- | --- |
+| v0.2.9–v0.2.22 / A–H | Historical development; Stage H 98/98 model UX checks |
+| v0.2.23 | Rejected after two reproduced P1 defects |
+| v0.2.24 | Focused independent acceptance of both P1 corrections, not full RC |
+| Bridge Gate 1 | CONDITIONAL GO, two-VPS server-side protocol evidence |
+| Bridge Gate 2 | CONDITIONAL ACCEPTANCE: 17 PASS / 0 FAIL / 8 NOT_EXECUTED |
+| Gate 3 / v0.2.25 | Development source, default site, operator-reported iOS connection with server-side corroboration; not full client matrix |
+| Bridge menu correction | Local regression acceptance; live deployment not proven by that evidence |
+| Smart Defaults / v0.2.26 | Historical development before 0.9 candidate series |
+| v0.9.0-rc1 / rc2 | Earlier candidates; retain evidence without treating it as acceptance of later changes |
 
-Next: verify clean installs, two-host cold boot, safe recovery and removal, TLS/renewal, external backend exposure, supported clients including Desktop and non-tested OS/CPU combinations. Keep synthetic protocol evidence distinct from genuine application tests and operator reports.
+See [ARCHITECTURE.md](ARCHITECTURE.md), [CLIENT-VALIDATION.md](bridge-gate3/CLIENT-VALIDATION.md) and [DEFAULT-SITE.md](bridge-gate3/DEFAULT-SITE.md).
 
-Smart Defaults is a separate future stage: inventory technical TUI prompts, replace avoidable input with safe defaults/presets, retain Advanced mode and explicit security/destructive approvals. Do not change the existing six DPI modes or automatically select aggressive modes.
+## Retained validation backlog
 
-Do not conflate a GitHub development source commit with a stable signed Release or trusted automatic update. Prior accepted P1 corrections need a new reproducer before reopening.
-
-## Immediate low-risk corrections — no network architecture changes
-
-Only focused work that preserves the existing RU Entry → loopback TCP forwarder → WireGuard → stock MTProxy on Foreign Exit path, as well as local single-VPS mode, may be implemented before stable release:
-
-- Align explicit `yes`/`да` confirmation handling without changing safe default-no and EOF behavior.
-- Fix user-facing RU/EN localization errors and require `tests/localization-static-audit.sh` PASS.
-- Eliminate the reproduced `pop_var_context` CLI error-trap noise without changing real exit codes, structured outputs or the tested Bridge menu recovery.
-- Make Bridge menu tests reproducible from a clean source checkout with isolated, verified dependencies or narrowly scoped test doubles; do not require global `pip install`.
-- Correct misleading manager-update guidance, while retaining signing/key/SHA verification requirements.
-- Complete authorized **TUI & Smart Defaults**: fewer unnecessary inputs, safe presets, preserved Advanced path, explicit SSH host-key verification, approval and STOCK/default-no behavior.
-- Improve **read-only compatibility preflight** messages for Python ABI, active swap, systemd/BPF/procfs, DNS/TLS and occupied ports. Do not relax security, switch off swap, install new backend stacks or silently broaden OS support.
-- Finish existing real-client, TLS, reboot, site preservation and backend-exposure acceptance on isolated approved hosts. Report PASS/FAIL/NOT_EXECUTED exactly.
-
-**Acceptance:** bounded RED/GREEN regressions, no changed runtime topology, no lost profiles or settings, no changed firewall/routing/daemon policy, one complete tested source ZIP and SHA-256 manifests. Cosmetics do not block the release. An actual new safety/state regression requires reproduction before correction.
-
-## Mandatory disposable Linux validation (before RC; prioritize after B.1)
-
-Use a separate sacrificial Linux VM/host with an isolated firewall/network, root test privileges and controlled test filesystems. **Never use the live Telegram proxy VPS.**
-
-- Actual nft kernel transactions: valid replacement, invalid candidate, deliberately failed batch, initial install, zero/one/multiple backends, foreign table invariance, restart/reload/uninstall behavior, postconditions.
-- Actual systemd unit lifecycle: normal start/reload/restart/stop and dependency propagation; no unexpected service disruption during routine firewall rebuilds.
-- Actual DPI verifier with nft JSON and rendered rules (F12); six existing modes and scope collisions.
-- Actual ENOSPC interruption using an isolated filesystem or mount namespace; state preservation and truthful test result.
-- Negative control: prove test runner refuses unsafe environments.
-
-Record commands, pre/post states, exit codes and exact environment. An unavailable test is NOT_EXECUTED, not PASS. Real-kernel validation may run while later development proceeds in isolation, but it is a hard release gate.
+Retain previous unresolved release checks rather than reopening completed stages: isolated actual nftables transactions (invalid candidates, foreign-table invariance, lifecycle and rollback), systemd unit lifecycle/dependency propagation, actual ENOSPC interruption with state preservation, negative controls for unsafe test environments, external backend-port scans, supported WEB carriers (https, https-lanes, websocket, websocket-lanes), frontend paths, TLS renewal, website preservation and supported platform compatibility. Distinguish real kernel/client behavior from mocks. Earlier localization, Bash error-trap, test dependency and confirmation defects require regression coverage where relevant; do not label them open without checking current code.
 
 ## Historical core implementation stages (from the earlier B.1 plan)
 
@@ -99,30 +122,9 @@ Record commands, pre/post states, exit codes and exact environment. An unavailab
 
 Historical stage IDs and acceptance criteria are retained as reference, not authorization to reopen completed stages. Only reproducible new blockers justify further changes before stable.
 
-## Existing WEB transport and Anti-DPI acceptance
+## Deferred research and features
 
-Validate **existing** `https`, `https-lanes`, `websocket`, `websocket-lanes` and the six shipped Anti-DPI modes without replacing their code or defaults. STOCK remains default and shared-IP consent remains mandatory. Run real Telegram Desktop/Android/iOS connection, media, sleep/reconnect and failure-path tests. Distinguish systemd/TLS/relay readiness from genuine client success; mark unexecuted cases NOT_EXECUTED.
-
-New carrier/protocol experiments, alternate backends, `base_path`, CDN changes, nfqws2 and aggressive DPI redesign are archived in [roadmap-test.md](../roadmap-test.md) until after stable release and a separate authorization.
-
-## Website: bundled default and future Site Manager
-
-**Implemented:** `sites/podmoskovye/` provides the fixed default «Культурные маршруты Подмосковья»; Quick Setup uses it, and repair preserves edited deployed sites. Custom directories and loopback upstream sites remain available. [DEFAULT-SITE.md](bridge-gate3/DEFAULT-SITE.md).
-
-**Before stable:** preserve the installed bundled site, custom sites and existing edits; only low-risk UI/docs corrections. New templates, upload/edit/generator and broader site lifecycle are deferred to [roadmap-test.md](../roadmap-test.md). HTML does not hide IP, SNI or TLS characteristics or guarantee DPI bypass.
-
-## Release candidate and v1.0 gates
-
-After implementation milestones, perform an **integrated validation campaign** instead of repeated all-project audit loops after every small stage:
-
-- Fresh Debian/Ubuntu installs and safe upgrades preserving existing profiles and sites.
-- Disposable kernel nft/systemd/ENOSPC failure injection and reproducible test isolation.
-- Independent code/security review of real candidate artifacts; every confirmed blocker has a reproducer and a regression test.
-- Four WEB carriers, desktop and eligible mobile client matrix, sleep/reconnect, media transfer, firewall external scans, cert renewal and restart/crash behavior.
-- Real website and WEB bridge coexistence on a single hostname, no secrets in publicly served content.
-- TUI RU/EN, 40/80/120-column terminal behavior, installation, logs, errors and rollback.
-- Supply-chain and artifact checks: exact pinned dependencies, manifests, reproducible version identity, rollback.
-- Versioned RC checkpoint (proposal `0.9.0-rc1`), then `1.0.0` only with explicit acceptance.
+Multi-node / multi-profile expansion, multiple exits, load balancing, automatic failover, alternate backends, lightweight Exit, new transports and DPI redesign remain outside the stable-release path. Site generator and additional templates beyond RC4's authorized site lifecycle are also deferred. See [roadmap-test.md](../roadmap-test.md). Consider only after stable acceptance and separate authorization.
 
 ## Historical roadmap notes (kept for continuity)
 
