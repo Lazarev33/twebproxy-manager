@@ -57,16 +57,37 @@ Manager отвечает за настройку и операции управ�
 
 Caddy предпочтителен для новой установки; Nginx поддерживается в рамках проверенных конфигураций. Локальные health-check и активные службы не доказывают работу приложения: проверяйте действительный TLS, сайт и подключение Telegram. В российских сетях прямой доступ Local к Telegram может быть недоступен; используйте Bridge при подтверждённой недоступности.
 
+### Быстрая установка (RC4)
+
+На новом VPS с поддерживаемой системой войдите под root и выполните весь блок одной вставкой. Требуются `curl`, `tar` и `sha256sum`.
+
+```bash
+(
+  umask 077
+  archive=twebproxy-manager-v0.9.0-rc4-distribution.tar.gz
+  work=$(mktemp -d /root/twebproxy-rc4.XXXXXXXX) &&
+  cd "$work" &&
+  curl -fsSL --proto '=https' --proto-redir '=https' \
+    "https://github.com/Lazarev33/twebproxy-manager/releases/download/v0.9.0-rc4/$archive" -o "$archive" &&
+  printf '%s  %s\n' '89d744ff45d08b843423ddda624907fea7fe7b0430fd561391def1018e4114b5' "$archive" | sha256sum --strict -c - &&
+  tar -xzf "$archive" &&
+  bash ./twebproxy-manager.sh
+)
+```
+
+Команда скачивает полный дистрибутив конкретного предварительного выпуска, проверяет закреплённый SHA-256 и запускает интерактивный Manager только после успешной проверки. Выберите «Быстрая настройка» и следуйте меню. После установки запускайте `sudo twebproxy`. Архив и распакованные файлы остаются в отдельном каталоге под `/root`. Сверьте закреплённый хеш с доверенным источником: сам по себе SHA-256 не заменяет подпись релиза.
+
+Для обновления уже установленного RC2/RC3 используйте описанный ниже штатный updater, а не команду чистой установки.
+
 ### Проверенный дистрибутив
 
 Скачайте архив `twebproxy-manager-v0.9.0-rc4-distribution.tar.gz` и его `.sha256` из [Release](https://github.com/Lazarev33/twebproxy-manager/releases/tag/v0.9.0-rc4). Независимо сверьте опубликованный SHA-256, затем выполните:
 
 ```sh
-sha256sum --strict -c twebproxy-manager-v0.9.0-rc4-distribution.tar.gz.sha256
-mkdir twebproxy-rc4
-# Распакуйте только после успешной проверки.
-tar -xzf twebproxy-manager-v0.9.0-rc4-distribution.tar.gz -C twebproxy-rc4
-cd twebproxy-rc4
+sha256sum --strict -c twebproxy-manager-v0.9.0-rc4-distribution.tar.gz.sha256 &&
+mkdir twebproxy-rc4 &&
+tar -xzf twebproxy-manager-v0.9.0-rc4-distribution.tar.gz -C twebproxy-rc4 &&
+cd twebproxy-rc4 &&
 sudo bash twebproxy-manager.sh
 ```
 
