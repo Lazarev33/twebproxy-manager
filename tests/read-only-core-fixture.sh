@@ -221,8 +221,8 @@ assert_no_secret "$TMP/overview.raw"
 # legacy fact, including redaction of secret-bearing service evidence.
 main --no-color status "$FIXTURE_HOST" > "$TMP/status.human" 2> "$TMP/status-human.err"
 grep -q '^TWebProxy Status · fixture.example$' "$TMP/status.human"
-grep -q '^Overall.*\[OK\]' "$TMP/status.human"
-grep -q 'Detailed evidence is available in Diagnostics' "$TMP/status.human"
+grep -q '^Infrastructure.*\[OK\]' "$TMP/status.human"
+grep -q 'See Diagnostics for the underlying checks' "$TMP/status.human"
 ! grep -q 'fixture service' "$TMP/status.human"
 assert_no_secret "$TMP/status.human"
 

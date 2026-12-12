@@ -1,8 +1,8 @@
 {
   "bridge_state_schema": 1,
-  "components_sha256": "f86e88c12390cb9a01148dc34a81531fee1e17c43501ae585e1d6187fbcfe380",
+  "components_sha256": "c1986b84275301dcb387f6ee7760fc86db661f6c9b5c6a237e107193e720eadf",
   "format": "twebproxy.distribution.v1",
-  "manager_sha256": "d352290519ddc8c6720752d29561214c100c45e622933efa64e82339709ad523",
-  "release_version": "0.9.0-rc3",
+  "manager_sha256": "e4c22d4799dbb960eb87f5a2493657ef2663670dc2c82e28b7a359b1c93f9b3d",
+  "release_version": "0.9.0-rc4",
   "version": "0.9.0"
 }

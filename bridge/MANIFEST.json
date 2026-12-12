@@ -1,6 +1,6 @@
 {
   "agent.py": "a31e69cfbd67b7e17a238d5825eafcf2b19a2dcdeaa5d2d1cbf2abd249e89ae8",
-  "controller.py": "2d6e46d47a05db74f099ca431f5ed8eafe922bd2136cfd74fe484b33c829e622",
+  "controller.py": "d7e3c6b0fb0178c4d728bb3cf567b8f0e7ba9223af69bc841e1e7463e7e4dbd3",
   "launcher.py": "22b591b3312a8d62c9c30f1872a128bd45645563820c1f37889c61431c6bc30a",
   "migrate_agent.py": "18836cbb2e1d4f2927370f782e4c6682099a9517c7d3ccd5c18f2c524d25e520",
   "vendor/bcrypt-5.0.0-cp39-abi3-manylinux_2_34_x86_64.whl": "611f0a17aa4a25a69362dcc299fda5c8a3d4f160e2abb3831041feb77393a14a",

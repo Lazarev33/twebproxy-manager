@@ -1,0 +1,99 @@
+TWebProxy Status · proxy.example
+--------------------------------------------------------------------------------
+Infrastructure         [OK]
+HTTPS                  Not checked
+
+Foreign Nodes / Bridge
+Transport              SSH
+Data tunnel            [OK]
+Backend connectivity   [OK]
+Remote administration  [OK]
+Remote services        [OK]
+Backend isolation      [OK]
+Automatic transport recovery [OK]
+
+Client and protocol validation
+MTProto protocol test  Not checked
+Telegram application test Not checked
+
+See Diagnostics for the underlying checks.
+TWebProxy Manager · v0.9.0-rc3
+--------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+HTTPS                  49 days remaining
+
+
+Main menu:
+  [1] Connections and profiles
+  [2] Status & Statistics
+  [3] Website and HTTPS
+  [4] Proxy settings
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [0] Exit
+> [!] Enter a number.
+> Managed remote node
+Foreign Nodes / Bridge
+  [1] Refresh status
+  [2] Technical Bridge details
+  [3] Repair managed services
+  [4] Remove the remote node
+  [5] Switch Bridge transport
+  [6] Reconnect Bridge transport
+  [7] Rotate SSH forwarding key
+  [0] Back
+> Transport              SSH
+Data tunnel            [OK]
+Backend connectivity   [OK]
+Remote administration  [OK]
+Remote services        [OK]
+Backend isolation      [OK]
+Automatic transport recovery [OK]
+
+Press Enter to return
+Managed remote node
+Foreign Nodes / Bridge
+  [1] Refresh status
+  [2] Technical Bridge details
+  [3] Repair managed services
+  [4] Remove the remote node
+  [5] Switch Bridge transport
+  [6] Reconnect Bridge transport
+  [7] Rotate SSH forwarding key
+  [0] Back
+> Restart the data tunnel? Active connections may be interrupted.
+Apply this plan? [y/N]:
+Press Enter to return
+Managed remote node
+Foreign Nodes / Bridge
+  [1] Refresh status
+  [2] Technical Bridge details
+  [3] Repair managed services
+  [4] Remove the remote node
+  [5] Switch Bridge transport
+  [6] Reconnect Bridge transport
+  [7] Rotate SSH forwarding key
+  [0] Back
+> TWebProxy Manager · v0.9.0-rc3
+--------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+HTTPS                  49 days remaining
+
+
+Main menu:
+  [1] Connections and profiles
+  [2] Status & Statistics
+  [3] Website and HTTPS
+  [4] Proxy settings
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [0] Exit
+>

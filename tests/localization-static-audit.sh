@@ -76,7 +76,7 @@ done < <({
 
 # Language decisions are centralized; menu bodies resolve catalog keys rather
 # than open-coding per-language branches.
-for fn in menu menu_web_proxy menu_profiles menu_status_statistics menu_maintenance menu_diagnostics menu_settings; do
+for fn in menu menu_website menu_profiles menu_status_statistics menu_proxy_settings menu_diagnostics menu_settings; do
   body="$(declare -f "$fn")"
   [[ "$body" == *ui_msg* || "$fn" == menu_status_statistics ]] || fail "$fn bypasses the catalog"
 done

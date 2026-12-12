@@ -60,6 +60,10 @@ Reuse valid existing evidence; rerun affected regression checks. Record PASS / F
 
 After successful acceptance: integrate current main documentation without overwriting subsequent owner-approved updates, commit and integrate into main, synchronize README/CHANGELOG/ROADMAP/version metadata, create RC4 tag and prerelease, upload matching distribution, installer and SHA-256 files, verify downloaded assets against the accepted commit, and provide one ALL-IN-ONE handoff ZIP with SHA-256 and concise report. Upgrade only previously designated live hosts under the owner's deployment authorization, with rollback and post-upgrade verification. No destructive tests on production.
 
+### RC4 execution checkpoint — 2026-12-12
+
+The RC4 continuation reproduces and corrects frontend prerequisite, enrollment callback and Quick Setup result propagation defects. Measured monitoring, website operations and supported uninstall/reinstall are implemented. Ubuntu 24.04 fresh-image public TLS, native Local protocol and both real two-host transports have separate evidence. Device-level RC4 UX/application acceptance remains operator-dependent. See [RC4 acceptance](rc4/ACCEPTANCE.md). Future RC5/RC6 scope below is unchanged.
+
 ## RC5 — Architecture & Maintainability (planned)
 
 Start only after an accepted RC4 behavioral baseline. The review identifies a large Bash monolith, dense Python Bridge components, duplicated policy, mixed presentation/control logic, generated executables, build-on-host provisioning and several independent upgrade paths. These are engineering concerns and hypotheses about failure modes, not proof of new exploitable vulnerabilities.

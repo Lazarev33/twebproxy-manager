@@ -51,6 +51,9 @@ c1_harness() {
   fw_guard_live() { BF_BACKENDS="$BACKENDS_DIR" backend_fw_collect; }
   export TWEBPROXY_CADDY_CERT_WAIT=0
   ensure_core() { :; }
+  # Fixed-root credential helper is outside this filesystem model. Its real
+  # behavior has separate Python/VM tests; never let a model touch host /etc.
+  relay_runtime_cmd() { case "${1:-}" in prepare|remove) return 0;; *) return 98;; esac; }
   # Stage B firewall stand-in: the protected port set is what the real
   # backend_fw_collect derives from backends/*.env at rebuild time.
   rebuild_firewall() {
