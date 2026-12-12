@@ -20,6 +20,17 @@ Published main source is 0.9.0-rc3 (DISTRIBUTION.json; VERSION is 0.9.0). RC4 is
 
 RC5/RC6 labels are provisional milestones, not authorization to expand RC4 or start parallel work. No stable release without explicit acceptance.
 
+## Review synthesis and scope decisions
+
+The consolidated RC3 review separates reported functional failures, maintainability debt, unverified risks and deliberate product limits. Review observations are inputs to engineering, not independent proof of vulnerabilities or current RC4 failures. Reproduce relevant defects on the actual revision; do not reopen accepted work without new evidence.
+
+- RC4: resolve reported install/readiness/enrollment failures and complete the ordinary operator lifecycle. Preserve truthful errors and supported platform constraints.
+- RC5: reduce coupling across presentation, orchestration, node execution, provisioning and runtime supervision. Preserve externally observable behavior and security boundaries rather than simply splitting large files.
+- RC6: finish authenticated distribution and integrated real-world acceptance. Investigate credible security findings promptly at any stage; confirmed release-blocking vulnerabilities must not be deferred by milestone labels.
+- Post-1.0: consider scaling only under separate authorization. A trusted Exit, single-node/single-profile Bridge and limited Linux scope are deliberate current constraints, not bugs by themselves.
+
+Preserve Local and Bridge as first-class modes; maintain the official proxy components, separate management/data paths, UUID ownership, typed node operations, bounded jobs/receipts, PARTIAL cleanup, safe defaults and fail-closed behavior. Do not equate UNKNOWN with failure, a clean code layout with security, or pinned source commits with reproducible builds.
+
 ## RC4 — Product Reliability (active)
 
 Task: TWP-UX-REDESIGN-02. Resume checkpoint: `c47b36721c6b0f8a04ca1306634d193dfa3e4c97`. Read RC4-RESUME.md in the development workspace; preserve completed work and any valid subsequent progress. The checkpoint is recorded from the engineering handoff, not asserted to be public main HEAD.
@@ -27,11 +38,12 @@ Task: TWP-UX-REDESIGN-02. Resume checkpoint: `c47b36721c6b0f8a04ca1306634d193dfa
 Owner testing of RC3 reported missing Caddy and no listeners on ports 80/443 despite an active relay/backend and successful local health checks. Instance creation and healthy status were misleading while public HTTPS/TLS failed. Later Caddy listened on port 80, but strict HTTPS still failed. Bridge enrollment with SSH transport reported PermissionError immediately after transport selection, before remote-address entry. Root causes remain unconfirmed; investigate separately rather than assume permissions or a shared cause.
 
 Prioritize installation reliability over cosmetic UX:
-- Automatically detect, install and verify dependencies, executables, permissions, runtime compatibility, filesystem prerequisites and service configuration.
+- Automatically detect, install and verify dependencies, executables, permissions, runtime compatibility, filesystem prerequisites and service configuration. Expose unsupported OS/CPU/Python combinations before mutation with actionable messages; the RC3 Bridge launcher is limited to x86_64 CPython 3.12/3.14. Do not silently broaden compatibility or substitute incompatible dependencies.
 - Propagate failures, detect partial installation, report accurate readiness and provide supported repair or rollback.
 - Verify public DNS, valid TLS, public website and end-to-end proxy connectivity. Local HTTP 200 and active units alone do not prove readiness.
-- Reproduce and correct Bridge enrollment failures. Preserve expected-refusal handling, meaningful CLI exit codes, localized sanitized errors, remote cleanup and security boundaries.
-- Complete operator-facing labels, current CPU percentage, local/remote traffic rates and history, narrow-terminal layouts, RU/EN consistency and accurate degraded/unknown statuses.
+- Reproduce and correct Bridge enrollment failures. Preserve expected-refusal handling, meaningful CLI exit codes, localized sanitized errors, remote cleanup and security boundaries. Distinguish an operation's failure from successful return to the menu; never represent a failed operation as successful.
+- Preserve noninteractive command behavior. Explicitly identify prerequisites and required input; do not unexpectedly invoke an interactive setup wizard from a noninteractive operation. Fix demonstrated functional defects only, not the general controller/UI refactor.
+- Complete operator-facing labels, current CPU percentage, local/remote traffic rates and history, narrow-terminal layouts, RU/EN consistency and accurate degraded/unknown statuses. Explain UNKNOWN/WARNING and practical next steps without inventing metrics. Verify sanitized errors and support bundles on changed paths; any reproduced secret exposure is a blocker.
 - Preserve and finish checkpoint website functionality: custom site installation, default/previous site restoration and supported local web application integration. Preserve existing sites and edits.
 - Add a visible Uninstall action and CLI equivalent, with optional retained configuration backups and explicit full project-owned cleanup including managed remote resources. Protect shared dependencies, unrelated services, independently managed sites and administrator SSH access. Report incomplete cleanup honestly.
 - Verify existing-install upgrades, repair, simple backup/rollback and clean reinstallation without stale state.
@@ -46,26 +58,45 @@ Use real VPSs, public DNS and strict TLS. A previously failed installation is in
 
 Reuse valid existing evidence; rerun affected regression checks. Record PASS / FAIL / NOT_EXECUTED and distinguish real client evidence from synthetic protocol checks. Resolve genuine blockers without broad audit loops or unrelated refactoring.
 
-After successful acceptance: commit and integrate into main, synchronize README/CHANGELOG/ROADMAP/version metadata, create RC4 tag and prerelease, upload matching distribution, installer and SHA-256 files, verify downloaded assets against the accepted commit, and provide one ALL-IN-ONE handoff ZIP with SHA-256 and concise report. Upgrade only previously designated live hosts under the owner's deployment authorization, with rollback and post-upgrade verification. No destructive tests on production.
+After successful acceptance: integrate current main documentation without overwriting subsequent owner-approved updates, commit and integrate into main, synchronize README/CHANGELOG/ROADMAP/version metadata, create RC4 tag and prerelease, upload matching distribution, installer and SHA-256 files, verify downloaded assets against the accepted commit, and provide one ALL-IN-ONE handoff ZIP with SHA-256 and concise report. Upgrade only previously designated live hosts under the owner's deployment authorization, with rollback and post-upgrade verification. No destructive tests on production.
 
 ## RC5 — Architecture & Maintainability (planned)
 
-Reduce technical debt only after establishing the accepted RC4 behavioral baseline. The RC3 review identified a large Bash monolith, dense Python Bridge code, cross-language duplication, mixed presentation/control logic and limited isolated tests. These are engineering concerns, not proof of a new exploitable vulnerability.
+Start only after an accepted RC4 behavioral baseline. The review identifies a large Bash monolith, dense Python Bridge components, duplicated policy, mixed presentation/control logic, generated executables, build-on-host provisioning and several independent upgrade paths. These are engineering concerns and hypotheses about failure modes, not proof of new exploitable vulnerabilities.
 
-- Establish explicit interfaces and regression baselines before extracting functionality.
-- Progressively separate the Bash entrypoint, TUI/CLI, instances/profiles, installer, firewall/network, site/TLS, diagnostics, Bridge integration, updater and uninstaller where justified.
-- Improve Python readability, package boundaries and testability; choose tooling based on actual needs, not a mandatory language rewrite.
-- Consolidate shared contracts where safe: state transitions, paths, locks, validation and error reporting.
-- Validate RU/EN translation coverage; add isolated tests for pure logic and state transitions alongside integration tests.
-- Separate runtime distribution from developer/audit evidence where compatible with verified packaging.
+Target logical layers: CLI/TUI and localization → management core and explicit operation contracts → lifecycle, profiles, Bridge, frontend, backend, DPI, updates and diagnostics → narrowly scoped common contracts and Linux infrastructure. Prefer incremental extraction with compatible entrypoints. Consider a Python management core with thin Bash bootstrap, but choose the language and migration strategy based on evidence from RC4; no mandated rewrite or all-purpose shared privileged library.
 
-Acceptance: same supported commands, configuration compatibility, lifecycle behavior and security invariants as RC4; targeted regression and real-environment checks for affected behavior. No feature or transport expansion.
+### RC5-A — Baseline and contracts
+
+Inventory current commands, state schemas, resource ownership, privileges, dependency graph, operation results, rollback behavior and supported platform scope. Capture regression baselines and define stable contracts before modifying structure. Retain the proven security and lifecycle invariants.
+
+### RC5-B — Presentation and common foundations
+
+Separate input/confirmation, output/translation and orchestration. Noninteractive operations must not start interactive wizards. Define structured operation outcomes, error categories, state transitions and RU/EN coverage. Consolidate validation, safe filesystem operations, locks, redaction and resource identity only where equivalent trust and privilege boundaries permit; avoid coupling updater privileges to unrelated network operations.
+
+### RC5-C — Manager modularization
+
+Separate installer/uninstaller, instances/profiles, frontend/TLS, backend lifecycle, firewall, DPI, diagnostics and update integration behind clear interfaces. Maintain Caddy/Nginx and supported manual configurations; keep DPI opt-in and its failure domain isolated. Replace avoidable runtime-generated executable code with versioned components and reviewed templates; retain legitimate host-specific configuration rendering. Preserve required manager-copy integrity and existing rollback guarantees unless a separately reviewed compatible replacement is justified.
+
+### RC5-D — Bridge modularization
+
+Separate Controller orchestration from interactive UI/localization and instance setup. Improve Agent boundaries for validation, ownership, RPC, jobs/receipts, lifecycle, watcher and transport-specific execution; separate provisioning/build concerns from runtime supervision where justified. Formalize and version internal Manager/Bridge operation contracts (including bridge-internal); test compatibility, error propagation, upgrade skew and state transitions. Preserve restricted management access, non-replay guarantees, typed requests, data/management separation and current transport behavior. Identify actual forwarder usage before evaluating changes; require measurements and separate authorization for network-path changes.
+
+### RC5-E — Component lifecycle and distribution design
+
+Unify the operator-facing install, repair, update, migration and removal workflow without hiding special migration prerequisites or weakening trust boundaries. Inventory build-on-host paths for both tproxy-server and MTProxy, runtime dependencies, verified wheel bundles, platform constraints, unit templates and helper scripts. Evaluate prebuilt artifacts for supported platforms with pinned inputs, provenance, compatibility and integrity verification. Do not replace the proven installation path until the alternative is accepted; trusted distribution and signing belong to RC6. Separate runtime distribution from developer/evidence bundles without losing necessary verification and support files.
+
+### RC5-F — Integrated acceptance
+
+Add focused unit/contract tests for validation, state transitions, receipts, ownership, localization, operation results, migration and redaction alongside integration and real-environment regression tests. Verify unchanged commands/configuration compatibility, existing-install migration, lifecycle behavior and security invariants against accepted RC4. These are internal work packages of one milestone, not six releases or six general audit cycles. No feature or transport expansion.
 
 ## RC6 — Release Hardening (planned)
 
 - Establish explicitly authorized release signing: pinned trusted keys, signed artifacts, key rotation/revocation policy and practical operator guidance. Retain fail-closed verification and the pinned SHA-256 path. Never publish private signing material.
 - Verify version identity across code, documentation, distribution metadata, tags, installers and release assets; verify clean packaging and exact artifact checksums.
-- Complete real two-server cold boot, restart and recovery tests for supported Bridge transports, including management-channel loss and data-plane status.
+- Complete verified distribution of prebuilt upstream components only if RC5 establishes a compatible replacement for build-on-host. Pin and record build inputs, toolchains/dependencies, artifact provenance and platform tests; distinguish reproducible builds from pinned source. Keep a verified fallback if replacement is not accepted.
+- Test diagnostic/support bundle redaction, including representative credentials, tokens, private keys, client secrets and sensitive configuration in safe/full modes. Never publish private evidence; confirm no unintended disclosure.
+- Reconcile existing cold-boot/restart evidence with the final revision; earlier tests are not blanket acceptance of later changes. Complete real single-host and two-server cold boot, restart and recovery tests for supported Bridge transports, including management-channel loss and data-plane status.
 - Complete supported Telegram Desktop, iOS and Android client matrix: connection, media, sleep/reconnect and network changes. Record untested cases explicitly.
 - Finish real-kernel firewall, backend exposure, TLS renewal and supported platform/frontend validation. Record actual OS/ABI/kernel scope.
 - Perform independent security review of the exact candidate artifact. Consolidate threat model, privilege boundaries, procfs side effects, environment constraints and residual risks.
@@ -124,7 +155,7 @@ Historical stage IDs and acceptance criteria are retained as reference, not auth
 
 ## Deferred research and features
 
-Multi-node / multi-profile expansion, multiple exits, load balancing, automatic failover, alternate backends, lightweight Exit, new transports and DPI redesign remain outside the stable-release path. Site generator and additional templates beyond RC4's authorized site lifecycle are also deferred. See [roadmap-test.md](../roadmap-test.md). Consider only after stable acceptance and separate authorization.
+Post-1.0 product direction (not authorized implementation): multi-node and multi-profile management with independent lifecycle/state, then a management API and WebUI over the established core, and centralized infrastructure monitoring. Load balancing and automatic failover require separate architecture and acceptance after multi-node. Wider platforms are demand-driven, not a 1.0 requirement. Alternate backends, lightweight Exit, new transports, DPI redesign, site generators and additional templates beyond RC4's authorized scope remain deferred research; see [roadmap-test.md](../roadmap-test.md). Universal VPN functionality is not the product goal. Consider new work only after stable acceptance and separate authorization.
 
 ## Historical roadmap notes (kept for continuity)
 
