@@ -1,6 +1,10 @@
 # Настройка TWebProxy Manager / Setting up TWebProxy Manager
 
-Руководство актуализировано для опубликованной v0.2.25-beta (development, не стабильный Release). Полная установка включает `bridge/` и `sites/`; production не авторизован.
+Для RC3 используйте полный проверенный пакет и [инструкции RC3](RC3-OPERATIONS.md).
+Ниже приведено операторское руководство с историческими примерами. В RC3
+разделы «Подключения и профили», «Сайт и HTTPS» и «Зарубежные узлы» доступны
+с главной панели. Для моста можно выбрать WireGuard или SSH. WireGuard — стандартный вариант.
+
 The English version follows the Russian one.
 
 ---

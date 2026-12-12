@@ -1,0 +1,369 @@
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> x
+[!] Enter a number.
+> 1
+Connect Telegram
+------------------------------------------------------------------------------
+Choose a domain and profile to connect.
+Reveal the private connection link in this terminal? [y/N]: n
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge3
+
+  [8] Language and display
+  [0] Exit
+> Website and HTTPS · proxy.example
+------------------------------------------------------------------------------
+Website                https://proxy.example/
+Website source         Bundled static site
+Served from            /srv/twebproxy/proxy.example
+HTTPS                  89 days remaining
+HTTPS response from this server [OK] (200)
+
+Website and HTTPS
+  [1] Publish files from a folder
+  [2] Restore the built-in website
+  [3] Connect a local web app
+  [4] Restore previous website
+  [5] Check website availability
+  [6] Certificate details and renewal
+  [0] Back
+> 5
+HTTPS response from this server [OK] (200)
+
+Press Enter to return
+
+Website and HTTPS · proxy.example
+------------------------------------------------------------------------------
+Website                https://proxy.example/
+Website source         Bundled static site
+Served from            /srv/twebproxy/proxy.example
+HTTPS                  89 days remaining
+HTTPS response from this server [OK] (200)
+
+Website and HTTPS
+  [1] Publish files from a folder
+  [2] Restore the built-in website
+  [3] Connect a local web app
+  [4] Restore previous website
+  [5] Check website availability
+  [6] Certificate details and renewal
+  [0] Back
+> 6
+Certificate details and renewal
+  [1] Detailed certificate status
+  [2] Check renewal without issuance (--dry-run)
+  [3] Renew certificate when due
+  [4] Force certificate reissue (Nginx LE)
+  [0] Back
+> 0
+Website and HTTPS · proxy.example
+------------------------------------------------------------------------------
+Website                https://proxy.example/
+Website source         Bundled static site
+Served from            /srv/twebproxy/proxy.example
+HTTPS                  89 days remaining
+HTTPS response from this server [OK] (200)
+
+Website and HTTPS
+  [1] Publish files from a folder
+  [2] Restore the built-in website
+  [3] Connect a local web app
+  [4] Restore previous website
+  [5] Check website availability
+  [6] Certificate details and renewal
+  [0] Back
+> 0
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 4
+Manage proxy
+------------------------------------------------------------------------------
+Manage proxy
+  [1] Profiles
+  [2] Add hostname
+  [3] Restart hostname
+  [4] Repair hostname
+  [5] Advanced actions
+  [6] Uninstall TWebProxy
+  [0] Back
+> 1
+Profiles · proxy.example
+------------------------------------------------------------------------------
+
+default
+Connection service     [OK]
+Carrier                https
+Connection link        [OK] Hidden
+0
+
+Profiles:
+  [1] Create a connection profile
+  [2] Show connection link
+  [3] Replace the connection link
+  [4] Change how Telegram connects
+  [5] Delete profile
+  [0] Back
+> Manage proxy
+------------------------------------------------------------------------------
+Manage proxy
+  [1] Profiles
+  [2] Add hostname
+  [3] Restart hostname
+  [4] Repair hostname
+  [5] Advanced actions
+  [6] Uninstall TWebProxy
+  [0] Back
+> 0
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 6
+0
+Update & Rollback
+------------------------------------------------------------------------------
+Manager                v0.9.0-rc4
+Manager update         Existing SHA256SUMS-verified workflow
+Local update backups   2 verified, 0 invalid/incomplete preserved
+Offline rollback helper Available
+
+Update & Rollback:
+  [1] Check Manager update
+  [2] Install Manager update
+  [3] List local update backups
+  [4] Rollback to latest verified backup
+  [5] Update relay upstream
+  [0] Back
+> TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 8
+Settings
+------------------------------------------------------------------------------
+Language               English
+Terminal width         78
+Color                  Disabled for this session
+Machine output         --json / --raw stay non-interactive and non-localized
+Language is persistent; color affects only this process.
+
+Settings:
+  [1] Change language
+  [2] Enable color for this session
+  [3] Disable color for this session
+  [0] Back
+> 0
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 5
+Diagnostics & Logs
+------------------------------------------------------------------------------
+
+0
+Diagnostics & Logs:
+  [1] Full legacy diagnostics
+  [2] Network isolation and TLS audit
+  [3] Typed audit JSON
+  [4] Typed audit raw TSV
+  [5] Field diagnostics
+  [6] Logs and report bundles
+  [7] Select hostname
+  [8] Raw live statistics (advanced)
+  [9] Detailed status (advanced)
+  [0] Back
+> TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 7
+Remote server
+------------------------------------------------------------------------------
+Transport              SSH
+Data tunnel            [OK]
+Backend connectivity   [OK]
+Remote administration  [OK]
+Remote services        [OK]
+Backend isolation      [OK]
+Automatic transport recovery [OK]
+Status checked at      15:50:16 UTC
+Foreign Nodes / Bridge
+  [1] Check connection without restarting it
+  [2] Transport and maintenance
+  [3] Technical Bridge details
+  [0] Back
+> 2
+Check the connection first. Maintenance actions can briefly interrupt
+Telegram traffic.
+Transport and maintenance
+  [1] Reconnect Bridge transport
+  [2] Repair managed services
+  [3] Switch Bridge transport
+  [4] Rotate SSH forwarding key
+  [5] Remove the remote node
+  [0] Back
+> 0
+Remote server
+------------------------------------------------------------------------------
+Transport              SSH
+Data tunnel            [OK]
+Backend connectivity   [OK]
+Remote administration  [OK]
+Remote services        [OK]
+Backend isolation      [OK]
+Automatic transport recovery [OK]
+Status checked at      15:50:20 UTC
+Foreign Nodes / Bridge
+  [1] Check connection without restarting it
+  [2] Transport and maintenance
+  [3] Technical Bridge details
+  [0] Back
+> 0
+TWebProxy Manager · v0.9.0-rc4
+------------------------------------------------------------------------------
+
+proxy.example
+Infrastructure         [OK]
+Transport              SSH
+Remote server link     [OK]
+Remote administration  [OK]
+HTTPS                  Verified HTTPS · 89 days remaining
+
+
+Main menu:
+  [1] Connect Telegram
+  [2] Monitoring and traffic
+  [3] Website and HTTPS
+  [4] Manage proxy
+  [5] Diagnostics & Logs
+  [6] Update & Rollback
+  [7] Foreign Nodes / Bridge
+  [8] Language and display
+  [0] Exit
+> 0
+Connection to 198.51.100.20 closed.

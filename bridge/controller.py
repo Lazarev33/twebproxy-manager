@@ -7,6 +7,7 @@ import builtins
 LANG=os.environ.get('TWEBPROXY_BRIDGE_LANG','en')
 INTERACTIVE=os.environ.get('TWEBPROXY_BRIDGE_INTERACTIVE')=='1'
 TEXT={
+'Local executable is unavailable or cannot be started. Verify the complete Manager distribution and its installation.':'Локальная программа недоступна или не запускается. Проверьте полный дистрибутив Manager и его установку.',
 'Installation plan:':'План установки:',
 'Entry OS / foreign OS:':'ОС входного / зарубежного узла:',
 'Running foreign service count:':'Запущенных служб зарубежного узла:',
@@ -136,11 +137,12 @@ def journal(s,phase=None):
  if phase and os.getenv('TWEBPROXY_BRIDGE_FAIL_AFTER')==phase:raise Fault('injected phase failure: '+phase)
 
 def local(a,input=None,timeout=120):
- p=subprocess.run(a,input=input,text=True,capture_output=True,timeout=timeout)
+ try:p=subprocess.run(a,input=input,text=True,capture_output=True,timeout=timeout)
+ except OSError:raise Fault('Local executable is unavailable or cannot be started. Verify the complete Manager distribution and its installation.') from None
  if p.returncode:raise Fault('local command failed: '+Path(a[0]).name+' rc='+str(p.returncode))
  return p.stdout
 
-def manager(verb,*args):return local([MANAGER,'bridge-internal',verb,*map(str,args)])
+def manager(verb,*args):return local(['/bin/bash',MANAGER,'bridge-internal',verb,*map(str,args)])
 def agent(c,op,**kw):
  req={'op':op,'config':c,**kw};raw=local(['/usr/bin/python3',str(HERE/'agent.py')],json.dumps(req),timeout=900);r=json.loads(raw)
  if not r.get('ok'):raise Fault(r.get('error','local executor failed'))
@@ -431,8 +433,9 @@ def rollback(s,recovery=None,recovery_user="root"):
 def choose_instance(a):
  hosts=[p.parent.name for p in Path('/etc/twebproxy/instances').glob('*/instance.env')]
  if not hosts:
+  if not INTERACTIVE:raise Fault('existing managed hostname required')
   print('First configure the HTTPS/domain through the existing normal setup wizard. Bridge preparation follows after local setup succeeds.')
-  args=[MANAGER,'bridge-internal','quick-setup'] if INTERACTIVE else [MANAGER,'add']
+  args=['/bin/bash',MANAGER,'bridge-internal','quick-setup']
   if subprocess.run(args).returncode:raise Fault('normal instance setup did not complete')
   hosts=[p.parent.name for p in Path('/etc/twebproxy/instances').glob('*/instance.env')]
  hosts.sort()

@@ -6,7 +6,7 @@
   },
   "bridge/MANIFEST.json": {
     "mode": 420,
-    "sha256": "060172ebdc31946810a08a5dff99f579d4d74b5a5eab7c8607d5d1b4eb03d7a9",
+    "sha256": "40bdfc84f09c2a477993de8e24d06586ef4b321eac072d3bfbe8317e7f4f1f40",
     "size": 1376
   },
   "bridge/agent.py": {
@@ -16,8 +16,8 @@
   },
   "bridge/controller.py": {
     "mode": 420,
-    "sha256": "2d6e46d47a05db74f099ca431f5ed8eafe922bd2136cfd74fe484b33c829e622",
-    "size": 57631
+    "sha256": "d7e3c6b0fb0178c4d728bb3cf567b8f0e7ba9223af69bc841e1e7463e7e4dbd3",
+    "size": 58162
   },
   "bridge/launcher.py": {
     "mode": 420,
