@@ -135,26 +135,59 @@ HTTPS
 
 ### Local — один сервер
 
-TWebProxy объединяет HTTPS-фронтенд, официальный `tproxy-server` и stock MTProxy. Браузер открывает обычный сайт, Telegram использует WEB Proxy.
-
-### Bridge — два сервера
-
-Entry принимает HTTPS-подключения; доверенный Exit обслуживает выход к Telegram. Узел добавляется через меню Manager. Клиенту по-прежнему нужна только одна ссылка на Entry.
+Весь трафик проходит через HTTPS-фронтенд и официальный `tproxy-server`. Обычные HTTP-запросы обслуживаются сайтом, прокси-подключения передаются локальному stock MTProxy. Зарубежный сервер не требуется.
 
 ```mermaid
-flowchart LR
-    T["Telegram"] -->|"HTTPS / WSS"| E["Entry · Caddy / Nginx"]
-    B["Браузер"] --> E
-    E --> W["Сайт"]
-    E --> R["tproxy-server"]
-    R -->|"Local"| L["stock MTProxy"]
-    R -->|"Bridge"| X["WireGuard / SSH"]
-    X --> F["Exit · stock MTProxy"]
-    L --> D["Telegram DC"]
-    F --> D
+flowchart TB
+    T["Telegram"] -->|"HTTPS / WSS"| F
+    B["Браузер"] -->|"HTTPS"| F
+
+    subgraph VPS["VPS · Local"]
+        F["Caddy / Nginx · TCP 443"]
+        R["tproxy-server · loopback"]
+        W["Статический сайт / локальное веб-приложение"]
+        M["stock MTProxy · закрытый backend"]
+        F --> R
+        R -->|"HTTP сайта"| W
+        R -->|"Прокси"| M
+    end
+
+    M --> D["Telegram DC"]
 ```
 
-Управляющий SSH-канал отделён от транспорта данных. [Подробнее об архитектуре](docs/ARCHITECTURE.md).
+### Bridge — Entry + Exit
+
+Два VPS работают как один управляемый прокси. Домен, HTTPS, сайт и relay остаются на Entry. Manager автоматически настраивает доверенный Exit и подключает его через WireGuard или SSH. В Telegram используется только ссылка на Entry.
+
+```mermaid
+flowchart TB
+    T["Telegram"] -->|"HTTPS / WSS"| F
+    B["Браузер"] -->|"HTTPS"| F
+
+    subgraph ENTRY["RU Entry · публичный домен"]
+        F["Caddy / Nginx · TCP 443"]
+        R["tproxy-server · loopback"]
+        W["Статический сайт / локальное веб-приложение"]
+        P["TCP forwarder · loopback"]
+        C["Manager / Controller"]
+        F --> R
+        R -->|"HTTP сайта"| W
+        R -->|"Прокси"| P
+    end
+
+    subgraph EXIT["Foreign Exit · доверенный VPS"]
+        M["stock MTProxy · закрытый backend"]
+        A["Bridge Agent"]
+    end
+
+    P -->|"WireGuard или SSH · данные"| M
+    C -.->|"Отдельный SSH · управление"| A
+    M --> D["Telegram DC"]
+```
+
+Локальный MTProxy подключённого Bridge-инстанса останавливается после переключения на Exit; остальные Local-инстансы могут продолжать работу. Manager и Controller управляют инфраструктурой, но не передают клиентский трафик. Exit не принимает публичные подключения Telegram.
+
+[Подробнее об архитектуре и границах доверия](docs/ARCHITECTURE.md).
 
 ## Совместимость и ограничения
 
