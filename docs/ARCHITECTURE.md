@@ -5,34 +5,37 @@ Manager is the control plane, not part of the data path. Two runtime modes coexi
 ## Single-VPS mode
 
 ```text
-Telegram WEB client → HTTPS/WSS :443 → Caddy/Nginx → tproxy-server → local stock MTProxy → Telegram DC
-Browser             → HTTPS :443     → Caddy/Nginx → static site / loopback application
+Telegram WEB client → HTTPS/WSS :443 ─┐
+Browser             → HTTPS :443 ─────┴→ Caddy/Nginx → tproxy-server (loopback)
+                                                          ├→ static site / loopback application
+                                                          └→ local stock MTProxy → Telegram DC
 ```
 
-The local relay/backend uses loopback and protected service ports. No WireGuard or remote SSH is needed.
+The standard generated Caddy/Nginx configuration forwards the entire HTTPS hostname to the relay, including ordinary website requests. The relay serves the configured static site or loopback application and handles proxy traffic. The local relay/backend uses loopback and protected service ports. No WireGuard or remote SSH is needed.
 
 ## RU Entry / Foreign Exit Bridge
 
-```text
-Telegram WEB client -- HTTPS/WSS:443 --+
-Browser             -- HTTPS:443 -----+--- [RU Entry VPS]
-                                            |
-                                        Caddy/Nginx
-                                         /       \
-                                  static site   WEB route
-                                                   |
-                                              tproxy-server
-                                                   |
-                                              loopback TCP
-                                                   |
-                                WireGuard (default) or OpenSSH TCP
-                                                   |
-                                  transport-specific forwarding policy
-                                                   |
-                                          stock MTProxy (private)
-                                                   |
-                                               Telegram DC
-                                             [Foreign Exit VPS]
+```mermaid
+flowchart TB
+    T["Telegram WEB client"] -->|"HTTPS / WSS"| F
+    B["Browser"] -->|"HTTPS"| F
+    subgraph ENTRY["RU Entry VPS"]
+        F["Caddy / Nginx · TCP 443"]
+        R["tproxy-server · loopback"]
+        W["Static site / loopback application"]
+        P["TCP forwarder · loopback"]
+        C["Manager / Controller"]
+        F --> R
+        R -->|"Website"| W
+        R -->|"Proxy"| P
+    end
+    subgraph EXIT["Foreign Exit VPS"]
+        M["Private stock MTProxy"]
+        A["Bridge Agent"]
+    end
+    P -->|"WireGuard or SSH data transport"| M
+    C -.->|"Separate restricted SSH management"| A
+    M --> D["Telegram DC"]
 ```
 
 The **only** client connection link points to RU Entry. Exit is not another public proxy. The Entry forwarder listens on loopback and sends TCP to the foreign MTProxy over the selected encrypted transport. MTProxy stats are not forwarded. The bridged instance's previous local backend is stopped after cutover; unrelated instances can remain local.
